@@ -41,14 +41,14 @@ export default function Home() {
   ];
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+    <main className="mx-auto max-w-6xl px-4 pb-4 sm:px-6">
       {/* hero: muted navy + sky gradient, students in front of a soft white glow */}
-      <section className="hero-bg enter relative mt-4 overflow-hidden rounded-[28px] text-white md:mt-7 md:h-[530px] md:rounded-[32px]">
-        <div className="relative z-[3] px-6 pt-7 md:absolute md:left-14 md:top-20 md:w-[480px] md:p-0">
+      <section className="hero-bg enter relative mt-4 overflow-hidden rounded-[28px] text-white md:mt-7 md:min-h-[530px] md:rounded-[32px]">
+        <div className="relative z-[3] px-6 pt-7 md:w-[47%] md:pb-12 md:pl-14 md:pr-0 md:pt-14 lg:pt-16">
           <p className="inline-block rounded-full border border-white/30 bg-[rgba(5,30,70,0.32)] px-3 py-1.5 text-[12.5px] font-semibold [text-shadow:0_1px_2px_rgba(0,20,60,0.35)] md:text-[13.5px]">
             {tr("단국대 유학생 × 한국 학생 버디 매칭", "Dankook international × Korean student buddies")}
           </p>
-          <h1 className="mt-5 text-[29px] font-bold leading-[1.28] tracking-[-0.03em] [text-shadow:0_2px_18px_rgba(0,30,80,0.25)] md:mt-6 md:text-[46px] md:leading-[1.24]">
+          <h1 className="hero-title mt-5 text-[29px] font-bold leading-[1.28] tracking-[-0.03em] [text-shadow:0_2px_18px_rgba(0,30,80,0.25)] md:mt-6 md:leading-[1.22]">
             {tr("말 걸기 어려웠던 그 친구,", "The friend you never")}
             <br />
             {tr("단버디가 먼저 이어 줄게요.", "got to talk to. DanBuddy connects you.")}
@@ -56,7 +56,7 @@ export default function Home() {
           <p className="mt-3.5 text-[15.5px] leading-relaxed opacity-95 md:hidden">
             {tr("서로에게 꼭 필요한 버디를 만나 채팅으로 시작하고, 마음이 맞으면 화상으로.", "Meet the buddy you need, start with chat, and switch to video when you click.")}
           </p>
-          <p className="mt-4 hidden text-[16.5px] leading-relaxed opacity-95 md:block">
+          <p className="hero-body mt-4 hidden leading-relaxed opacity-95 md:block">
             {tr(
               "외국인 친구와 영어 회화를 원하는 한국 학생, 한국 생활과 학교 적응이 필요한 유학생. 서로에게 꼭 필요한 버디를 만나 채팅으로 시작하고, 마음이 맞으면 화상으로.",
               "Korean students who want international friends and English practice. International students who need help settling into Korea and campus life. Meet the buddy you need, start with chat, and switch to video when you're both ready.",
@@ -64,18 +64,18 @@ export default function Home() {
           </p>
           <Link
             href="/onboard"
-            className="mt-8 hidden h-[54px] items-center rounded-2xl bg-white px-6 text-base font-semibold text-brand-600 shadow-[0_10px_30px_rgba(0,40,100,0.25)] transition hover:-translate-y-0.5 md:inline-flex"
+            className="mt-7 hidden h-[54px] items-center whitespace-nowrap rounded-2xl bg-white px-6 text-base font-semibold text-brand-600 shadow-[0_10px_30px_rgba(0,40,100,0.25)] transition hover:-translate-y-0.5 md:inline-flex"
           >
             {tr("버디 만나러 가기", "Find my buddy")} →
           </Link>
         </div>
-        <div className="relative mt-6 h-[250px] md:absolute md:bottom-0 md:right-0 md:mt-0 md:h-full md:w-[640px]">
+        <div className="relative mt-6 h-[250px] md:absolute md:bottom-0 md:right-0 md:mt-0 md:h-full md:w-[56%] md:max-w-[640px]">
           <div
             aria-hidden
             className="absolute -inset-x-5 -bottom-8 h-[260px] md:-bottom-10 md:-right-2 md:left-auto md:h-[440px] md:w-[720px]"
             style={{ background: "radial-gradient(ellipse 55% 52% at 50% 58%, rgba(255,255,255,.55), rgba(255,255,255,.22) 55%, transparent 78%)" }}
           />
-          <Crew className="crew-glow absolute inset-x-2 bottom-12 md:inset-x-auto md:-bottom-1.5 md:right-7 md:w-[590px]" />
+          <Crew className="crew-glow absolute inset-x-2 bottom-12 md:inset-x-auto md:-bottom-1.5 md:right-[4%] md:w-[92%]" />
         </div>
       </section>
 

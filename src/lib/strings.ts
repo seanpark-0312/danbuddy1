@@ -16,7 +16,8 @@ export const EXTRA: Record<string, { ja: string; zh: string }> = {
   "Dankook international × Korean student buddies": { ja: "檀国大 留学生 × 韓国人学生 バディマッチング", zh: "檀国大学 留学生 × 韩国学生 伙伴匹配" },
   "The friend you never": { ja: "話しかけられなかったあの友だち、", zh: "那个一直没敢搭话的朋友，" },
   "got to talk to. DanBuddy connects you.": { ja: "DanBuddyがつなぎます。", zh: "让 DanBuddy 帮你牵线。" },
-  "Korean students who want international friends and English practice. International students who need help settling into Korea and campus life. Meet the buddy you need, start with chat, and switch to video when you're both ready.": { ja: "外国人の友だちや英会話を求める韓国人学生と、韓国生活・学校生活に慣れたい留学生。お互いに必要なバディと出会い、チャットから始めて、気が合えばビデオで話してみましょう。", zh: "想结交外国朋友、练习英语会话的韩国学生，以及需要适应韩国生活和校园生活的留学生。找到彼此需要的伙伴，从聊天开始，合得来就切换到视频吧。" },
+  "Korean students who want international friends and English practice. International students who need help settling into Korea and campus life. Meet the buddy you need, start with chat, and switch to video when you're both ready.": { ja: "外国人の友だちや英会話を求める韓国人学生と、韓国生活に慣れたい留学生。チャットから始めて、気が合えばビデオで話しましょう。", zh: "想交外国朋友、练习英语的韩国学生，和想适应韩国与校园生活的留学生。从聊天开始，合得来就切换到视频。" },
+  "Meet the buddy you need, start with chat, and switch to video when you click.": { ja: "ぴったりのバディと出会い、チャットから始めて、気が合えばビデオで。", zh: "找到彼此需要的伙伴，从聊天开始，合得来就切换到视频。" },
   "Find my buddy": { ja: "バディに会いに行く", zh: "去找伙伴" },
   "How it works": { ja: "使い方を見る", zh: "如何使用？" },
   "You both love cafes and K-dramas": { ja: "二人ともカフェ巡りと韓国ドラマが好き", zh: "你们都喜欢探店和韩剧" },
@@ -207,4 +208,8 @@ export const EXTRA: Record<string, { ja: string; zh: string }> = {
   "No friends match.": { ja: "該当する友だちがいません。", zh: "没有匹配的好友。" },
   "Manage": { ja: "管理", zh: "管理" },
   "Open another window with the other role and it will show up here. Meanwhile, chat with an AI buddy.": { ja: "別のウィンドウで反対の役割のプロフィールで入るとここに表示されます。その間にAIバディと話してみましょう。", zh: "在另一个窗口用相反角色的资料登录，就会显示在这里。在此期间，可以先和 AI 伙伴聊聊。" },
+  "Keep chatting with AI translation when you get stuck": { ja: "言葉に詰まったらAI翻訳で会話を続ける", zh: "聊不下去时，借助 AI 翻译继续聊天" },
+  "Dankook University Championship entry": { ja: "檀国大学チャンピオンシップ出品作", zh: "檀国大学 Championship 参赛作品" },
+  "College of Social Sciences": { ja: "社会科学大学", zh: "社会科学学院" },
+  "School of Media & Communication": { ja: "メディアコミュニケーション学部", zh: "媒体传播学部" },
 };

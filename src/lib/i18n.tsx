@@ -2,14 +2,16 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { EXTRA } from "./strings";
 import { MORE } from "./strings-more";
+import { ZH_TW } from "./strings-zhtw";
 
-export type Lang = "ko" | "en" | "ja" | "zh" | "es" | "fr" | "de" | "ru" | "kk";
+export type Lang = "ko" | "en" | "ja" | "zh" | "zh-TW" | "es" | "fr" | "de" | "ru" | "kk";
 
 const MORE_ORDER = ["es", "fr", "de", "ru", "kk"] as const;
 
 /** Translation of an English UI string into a non-Korean, non-English language. */
 function lookup(en: string, lang: Lang): string | undefined {
   if (lang === "ja" || lang === "zh") return EXTRA[en]?.[lang];
+  if (lang === "zh-TW") return ZH_TW[en];
   const i = MORE_ORDER.indexOf(lang as (typeof MORE_ORDER)[number]);
   return i >= 0 ? MORE[en]?.[i] : undefined;
 }
@@ -18,7 +20,8 @@ export const LANGS: { key: Lang; label: string; locale: string }[] = [
   { key: "ko", label: "한국어", locale: "ko-KR" },
   { key: "en", label: "English", locale: "en-US" },
   { key: "ja", label: "日本語", locale: "ja-JP" },
-  { key: "zh", label: "中文", locale: "zh-CN" },
+  { key: "zh", label: "简体中文", locale: "zh-CN" },
+  { key: "zh-TW", label: "繁體中文", locale: "zh-TW" },
   { key: "es", label: "Español", locale: "es-ES" },
   { key: "fr", label: "Français", locale: "fr-FR" },
   { key: "de", label: "Deutsch", locale: "de-DE" },
@@ -34,6 +37,13 @@ export function pickLabel(x: { ko: string; en: string; ja?: string; zh?: string 
   return (lang === "ja" || lang === "zh" ? x[lang] : undefined) ?? lookup(x.en, lang) ?? x.en;
 }
 
+/** Map a browser language tag to a UI language. Taiwan, Hong Kong, Macau and "Hant" tags use Traditional Chinese. */
+function browserLang(tag: string): string {
+  const t = tag.toLowerCase();
+  if (t.startsWith("zh")) return /hant|-tw|-hk|-mo/.test(t) ? "zh-TW" : "zh";
+  return t.slice(0, 2);
+}
+
 const LangCtx = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({
   lang: "ko",
   setLang: () => {},
@@ -44,7 +54,7 @@ export function LangProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const saved = localStorage.getItem("lang");
-      const nav = navigator.language.slice(0, 2);
+      const nav = browserLang(navigator.language);
       if (isLang(saved)) setLangState(saved);
       else if (isLang(nav)) setLangState(nav);
       else setLangState("en");
@@ -57,7 +67,8 @@ export function LangProvider({ children }: { children: ReactNode }) {
     } catch {}
   };
   useEffect(() => {
-    document.documentElement.lang = lang;
+    // Use the full locale so Chinese text gets Simplified or Traditional glyphs from the right font.
+    document.documentElement.lang = LANGS.find((l) => l.key === lang)?.locale ?? lang;
   }, [lang]);
   return <LangCtx.Provider value={{ lang, setLang }}>{children}</LangCtx.Provider>;
 }
