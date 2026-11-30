@@ -10,7 +10,8 @@ type Ice = { urls: string | string[]; username?: string; credential?: string };
  * the media must go through a TURN relay, so we hand out short-lived TURN credentials here.
  * Secrets stay on the server. Supported, in order:
  *  1. Cloudflare Realtime TURN: CLOUDFLARE_TURN_KEY_ID + CLOUDFLARE_TURN_API_TOKEN
- *  2. Metered.ca: METERED_DOMAIN (e.g. danbuddy.metered.live) + METERED_API_KEY
+ *  2. Metered.ca: METERED_TURN_USERNAME + METERED_TURN_CREDENTIAL (static credential from the dashboard)
+ *     or METERED_DOMAIN (e.g. danbuddy.metered.live) + METERED_API_KEY
  *  3. Static TURN: TURN_URL (comma separated) + TURN_USERNAME + TURN_CREDENTIAL (or the NEXT_PUBLIC_ variants)
  */
 const STUN: Ice = { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] };
@@ -30,6 +31,21 @@ async function cloudflare(): Promise<Ice[] | null> {
   const list = Array.isArray(j.iceServers) ? j.iceServers : [j.iceServers];
   // Port 53 is blocked by most browsers; drop those URLs to avoid slow failed attempts.
   return list.map((s) => ({ ...s, urls: ([] as string[]).concat(s.urls).filter((u) => !/:53(\?|$)/.test(u)) }));
+}
+
+function meteredStatic(): Ice[] | null {
+  const username = process.env.METERED_TURN_USERNAME?.trim();
+  const credential = process.env.METERED_TURN_CREDENTIAL?.trim();
+  if (!username || !credential) return null;
+  return [
+    { urls: "stun:stun.relay.metered.ca:80" },
+    ...[
+      "turn:global.relay.metered.ca:80",
+      "turn:global.relay.metered.ca:80?transport=tcp",
+      "turn:global.relay.metered.ca:443",
+      "turns:global.relay.metered.ca:443?transport=tcp",
+    ].map((urls) => ({ urls, username, credential })),
+  ];
 }
 
 async function metered(): Promise<Ice[] | null> {
@@ -62,6 +78,6 @@ export async function GET() {
       console.error("[turn]", name, e);
     }
   }
-  const s = staticTurn();
-  return NextResponse.json({ iceServers: s ? [STUN, ...s] : [STUN], turn: s ? "static" : null });
+  const s = meteredStatic() ?? staticTurn();
+  return NextResponse.json({ iceServers: s ? [STUN, ...s] : [STUN], turn: s ? (meteredStatic() ? "metered" : "static") : null });
 }

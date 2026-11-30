@@ -37,7 +37,7 @@ npm run dev
 ### 화상 통화 TURN 서버 (다른 네트워크끼리 통화하려면 필수)
 같은 와이파이에서는 STUN만으로 연결되지만, 서로 다른 네트워크(LTE, 집, 학교 등)에서는 영상이 TURN 중계 서버를 거쳐야 합니다. 아래 중 하나를 Vercel 환경 변수에 넣고 Redeploy 하세요. 키는 서버(`/api/turn`)에서만 쓰이고 브라우저에는 짧게 유효한 자격 증명만 전달됩니다.
 - **Cloudflare (권장, 월 1TB 무료)**: dash.cloudflare.com → Realtime → TURN Server → Create → `CLOUDFLARE_TURN_KEY_ID`, `CLOUDFLARE_TURN_API_TOKEN`
-- **Metered (월 500MB 무료)**: metered.ca 가입 → TURN Server 앱 생성 → `METERED_DOMAIN`(예: `danbuddy.metered.live`), `METERED_API_KEY`
+- **Metered (무료 요금제)**: metered.ca 대시보드에서 자격 증명 생성 → `METERED_TURN_USERNAME`(USERNAME), `METERED_TURN_CREDENTIAL`(PASSWORD). API 키 방식이라면 `METERED_DOMAIN`, `METERED_API_KEY`
 - **직접 운영 TURN**: `TURN_URL`(쉼표로 여러 개), `TURN_USERNAME`, `TURN_CREDENTIAL`
 
 설정 확인: 배포 주소 뒤에 `/api/turn`을 열어 `"turn"` 값이 `null`이 아니면 적용된 것입니다.
