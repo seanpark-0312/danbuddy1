@@ -239,4 +239,7 @@ export const ZH_TW: Record<string, string> = {
   "Experience Korean culture": "體驗韓國文化",
   "Meet the buddy you need, start with chat, and switch to video when you click.": "遇見彼此需要的夥伴，從聊天開始，合得來就切換到視訊。",
   "Keep chatting with AI translation when you get stuck": "聊不下去時，靠 AI 翻譯繼續聊下去",
+  "Dankook University Championship entry": "檀國大學 Championship 參賽作品",
+  "College of Social Sciences": "社會科學學院",
+  "School of Media & Communication": "媒體傳播學部",
 };

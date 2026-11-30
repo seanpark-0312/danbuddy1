@@ -206,4 +206,7 @@ export const EXTRA: Record<string, { ja: string; zh: string }> = {
   "Manage": { ja: "管理", zh: "管理" },
   "Open another window with the other role and it will show up here. Meanwhile, chat with an AI buddy.": { ja: "別のウィンドウで反対の役割のプロフィールで入るとここに表示されます。その間にAIバディと話してみましょう。", zh: "在另一个窗口用相反角色的资料登录，就会显示在这里。在此期间，可以先和 AI 伙伴聊聊。" },
   "Keep chatting with AI translation when you get stuck": { ja: "言葉に詰まったらAI翻訳で会話を続ける", zh: "聊不下去时，借助 AI 翻译继续聊天" },
+  "Dankook University Championship entry": { ja: "檀国大学チャンピオンシップ出品作", zh: "檀国大学 Championship 参赛作品" },
+  "College of Social Sciences": { ja: "社会科学大学", zh: "社会科学学院" },
+  "School of Media & Communication": { ja: "メディアコミュニケーション学部", zh: "媒体传播学部" },
 };
