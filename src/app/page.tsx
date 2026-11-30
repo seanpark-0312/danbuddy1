@@ -41,7 +41,7 @@ export default function Home() {
   ];
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+    <main className="mx-auto max-w-6xl px-4 pb-4 sm:px-6">
       {/* hero: muted navy + sky gradient, students in front of a soft white glow */}
       <section className="hero-bg enter relative mt-4 overflow-hidden rounded-[28px] text-white md:mt-7 md:min-h-[530px] md:rounded-[32px]">
         <div className="relative z-[3] px-6 pt-7 md:w-[47%] md:pb-12 md:pl-14 md:pr-0 md:pt-14 lg:pt-16">
