@@ -204,4 +204,6 @@ export const EXTRA: Record<string, { ja: string; zh: string }> = {
   "No friends match.": { ja: "該当する友だちがいません。", zh: "没有匹配的好友。" },
   "Manage": { ja: "管理", zh: "管理" },
   "Open another window with the other role and it will show up here. Meanwhile, chat with an AI buddy.": { ja: "別のウィンドウで反対の役割のプロフィールで入るとここに表示されます。その間にAIバディと話してみましょう。", zh: "在另一个窗口用相反角色的资料登录，就会显示在这里。在此期间，可以先和 AI 伙伴聊聊。" },
+  "Meet the buddy you need, start with chat, and switch to video when you click.": { ja: "お互いに必要なバディと出会い、チャットから始めて、気が合えばビデオへ。", zh: "遇见彼此需要的伙伴，从聊天开始，合得来就切换到视频。" },
+  "Keep chatting with AI translation when you get stuck": { ja: "言葉に詰まったらAI翻訳で会話を続ける", zh: "聊不下去时，借助 AI 翻译继续聊天" },
 };
