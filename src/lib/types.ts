@@ -12,6 +12,8 @@ export interface Profile {
   koreanLevel: Level;
   englishLevel: Level;
   interests: string[];
+  hobbies?: string[]; // optional, older profiles may not have it
+  hobbyNote?: string; // a free-text hobby not in the list
   goals: string[];
   intro: string;
 }
@@ -58,6 +60,25 @@ export const INTERESTS: { key: string; ko: string; en: string; ja: string; zh: s
   { key: "cafe", ko: "카페 탐방", en: "Cafe hopping", ja: "カフェ巡り", zh: "探店咖啡馆", icon: "☕" },
   { key: "career", ko: "진로·취업", en: "Careers & jobs", ja: "進路・就職", zh: "职业·就业", icon: "💼" },
   { key: "culture", ko: "전통문화", en: "Traditional culture", ja: "伝統文化", zh: "传统文化", icon: "🏯" },
+];
+
+export const HOBBIES: { key: string; ko: string; en: string; ja: string; zh: string; icon: string }[] = [
+  { key: "hiking", ko: "등산·하이킹", en: "Hiking", ja: "登山・ハイキング", zh: "登山·徒步", icon: "🥾" },
+  { key: "running", ko: "러닝·산책", en: "Running & walks", ja: "ランニング・散歩", zh: "跑步·散步", icon: "🏃" },
+  { key: "gym", ko: "헬스·필라테스", en: "Gym & pilates", ja: "ジム・ピラティス", zh: "健身·普拉提", icon: "🏋️" },
+  { key: "ball", ko: "축구·농구", en: "Football & basketball", ja: "サッカー・バスケ", zh: "足球·篮球", icon: "⚽" },
+  { key: "racket", ko: "배드민턴·테니스", en: "Badminton & tennis", ja: "バドミントン・テニス", zh: "羽毛球·网球", icon: "🏸" },
+  { key: "swim", ko: "수영", en: "Swimming", ja: "水泳", zh: "游泳", icon: "🏊" },
+  { key: "dance", ko: "댄스", en: "Dancing", ja: "ダンス", zh: "跳舞", icon: "💃" },
+  { key: "karaoke", ko: "노래방", en: "Karaoke", ja: "カラオケ", zh: "KTV·唱歌", icon: "🎤" },
+  { key: "instrument", ko: "악기 연주", en: "Playing an instrument", ja: "楽器演奏", zh: "演奏乐器", icon: "🎸" },
+  { key: "drawing", ko: "그림 그리기", en: "Drawing & painting", ja: "お絵かき", zh: "画画", icon: "✏️" },
+  { key: "baking", ko: "베이킹", en: "Baking", ja: "お菓子作り", zh: "烘焙", icon: "🧁" },
+  { key: "boardgames", ko: "보드게임", en: "Board games", ja: "ボードゲーム", zh: "桌游", icon: "🎲" },
+  { key: "cycling", ko: "자전거", en: "Cycling", ja: "サイクリング", zh: "骑行", icon: "🚲" },
+  { key: "camping", ko: "캠핑", en: "Camping", ja: "キャンプ", zh: "露营", icon: "⛺" },
+  { key: "shows", ko: "전시·공연 관람", en: "Exhibitions & shows", ja: "展示・公演鑑賞", zh: "看展·看演出", icon: "🎭" },
+  { key: "volunteer", ko: "봉사활동", en: "Volunteering", ja: "ボランティア", zh: "志愿服务", icon: "🤝" },
 ];
 
 export const GOALS: Record<Role, { key: string; ko: string; en: string; ja: string; zh: string }[]> = {

@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useLang, useT } from "@/lib/i18n";
 import { getBlocked, getFriends, hasSessionProfile, loadProfile, removeFriend, setPartner } from "@/lib/profile";
 import { isDemoMode, openChannel, type RTChannel } from "@/lib/realtime";
-import { matchScore, sharedInterests } from "@/lib/matching";
+import { matchScore, sharedHobbies, sharedInterests } from "@/lib/matching";
 import type { Friend, Profile } from "@/lib/types";
-import { Avatar, RoleBadge, useLabels } from "@/components/ProfileBits";
+import { Avatar, HobbyTags, RoleBadge, useLabels } from "@/components/ProfileBits";
 import { Flag } from "@/components/Flag";
 import Crew from "@/components/Crew";
 import { AI_BUDDIES, INTERNATIONAL_BUDDIES, buddyById, type BuddyKey } from "@/lib/aiBuddies";
@@ -454,6 +454,7 @@ export default function Lobby() {
                         </span>
                       ))}
                     </div>
+                    <HobbyTags p={o} shared={sharedHobbies(me, o)} />
                     {pick && (
                       <div className="mt-3 rounded-lg bg-brand-50 p-3 text-sm text-brand-900">
                         <p>✦ {pick.reason}</p>

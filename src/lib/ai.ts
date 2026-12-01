@@ -2,7 +2,8 @@ export const LANG_NAMES: Record<string, string> = {
   ko: "Korean",
   en: "English",
   ja: "Japanese",
-  zh: "Simplified Chinese",
+  zh: "Simplified Chinese (Mainland China)",
+  "zh-TW": "Traditional Chinese as used in Taiwan (繁體中文, Taiwanese vocabulary such as 視訊, 軟體, 資訊)",
   es: "Spanish",
   fr: "French",
   de: "German",
@@ -117,6 +118,8 @@ export function describeProfile(p: {
   koreanLevel: string;
   englishLevel: string;
   interests: string[];
+  hobbies?: string[];
+  hobbyNote?: string;
   goals: string[];
   intro?: string;
 }) {
@@ -127,6 +130,7 @@ export function describeProfile(p: {
     p.major ? `major: ${p.major}` : "",
     `Korean level: ${p.koreanLevel}, English level: ${p.englishLevel}`,
     `interests: ${p.interests.join(", ") || "-"}`,
+    `hobbies: ${[...(p.hobbies ?? []), p.hobbyNote?.trim().slice(0, 40)].filter(Boolean).join(", ") || "-"}`,
     `goals: ${p.goals.join(", ") || "-"}`,
     p.intro ? `intro: ${p.intro.slice(0, 300)}` : "",
   ]

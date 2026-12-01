@@ -18,6 +18,8 @@
 }
 
 html {
+  /* The design is light-only: opt out of forced dark modes (Chrome/Samsung Internet on Android). */
+  color-scheme: only light;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
@@ -26,6 +28,12 @@ h1,
 h2,
 h3 {
   text-wrap: balance;
+}
+
+/* Avoid a lone word or quote mark on the last line of body text. */
+p,
+li {
+  text-wrap: pretty;
 }
 
 /* Keyboard focus for links and other controls that don't use .btn */
@@ -163,4 +171,23 @@ html:lang(en) body {
 }
 .chat-input:focus-visible {
   outline: none;
+}
+
+/* Home hero copy: the headline scales with the viewport and steps down for languages with
+   long words, so the text column always fits beside the illustration and above the button. */
+@media (min-width: 768px) {
+  .hero-title { font-size: clamp(30px, 3.4vw, 46px); }
+  .hero-body { font-size: clamp(14.5px, 1.25vw, 16.5px); }
+  :lang(en) .hero-title, :lang(es) .hero-title, :lang(fr) .hero-title,
+  :lang(de) .hero-title, :lang(ru) .hero-title, :lang(kk) .hero-title {
+    font-size: clamp(28px, 2.75vw, 38px);
+    letter-spacing: -0.02em;
+  }
+  :lang(ja) .hero-title, :lang(zh) .hero-title { font-size: clamp(28px, 3.1vw, 42px); }
+  .hero-title { overflow-wrap: break-word; }
+  .hero-body { hyphens: auto; }
+}
+:lang(ja) .hero-title { word-break: auto-phrase; }
+@media (max-width: 767px) {
+  :lang(ja) .hero-title, :lang(zh) .hero-title { font-size: 26px; }
 }

@@ -1,5 +1,8 @@
 // Japanese and Chinese UI strings, keyed by the English text passed to tr().
 export const EXTRA: Record<string, { ja: string; zh: string }> = {
+  "Create your profile first": { ja: "まずプロフィールを作成してください", zh: "请先创建你的资料" },
+  "You can see your friends after you set up a profile.": { ja: "友だち一覧はプロフィールを作成すると見られます。", zh: "创建资料后即可查看好友列表。" },
+  "Create my profile": { ja: "プロフィールを作成する", zh: "去创建资料" },
   "Find a buddy": { ja: "バディを探す", zh: "寻找伙伴" },
   "My profile": { ja: "マイプロフィール", zh: "我的资料" },
   "AI buddy matching": { ja: "AIバディマッチング", zh: "AI 伙伴匹配" },
@@ -13,7 +16,8 @@ export const EXTRA: Record<string, { ja: string; zh: string }> = {
   "Dankook international × Korean student buddies": { ja: "檀国大 留学生 × 韓国人学生 バディマッチング", zh: "檀国大学 留学生 × 韩国学生 伙伴匹配" },
   "The friend you never": { ja: "話しかけられなかったあの友だち、", zh: "那个一直没敢搭话的朋友，" },
   "got to talk to. DanBuddy connects you.": { ja: "DanBuddyがつなぎます。", zh: "让 DanBuddy 帮你牵线。" },
-  "Korean students who want international friends and English practice. International students who need help settling into Korea and campus life. Meet the buddy you need, start with chat, and switch to video when you're both ready.": { ja: "外国人の友だちや英会話を求める韓国人学生と、韓国生活・学校生活に慣れたい留学生。お互いに必要なバディと出会い、チャットから始めて、気が合えばビデオで話してみましょう。", zh: "想结交外国朋友、练习英语会话的韩国学生，以及需要适应韩国生活和校园生活的留学生。找到彼此需要的伙伴，从聊天开始，合得来就切换到视频吧。" },
+  "Korean students who want international friends and English practice. International students who need help settling into Korea and campus life. Meet the buddy you need, start with chat, and switch to video when you're both ready.": { ja: "外国人の友だちや英会話を求める韓国人学生と、韓国生活に慣れたい留学生。チャットから始めて、気が合えばビデオで話しましょう。", zh: "想交外国朋友、练习英语的韩国学生，和想适应韩国与校园生活的留学生。从聊天开始，合得来就切换到视频。" },
+  "Meet the buddy you need, start with chat, and switch to video when you click.": { ja: "ぴったりのバディと出会い、チャットから始めて、気が合えばビデオで。", zh: "找到彼此需要的伙伴，从聊天开始，合得来就切换到视频。" },
   "Find my buddy": { ja: "バディに会いに行く", zh: "去找伙伴" },
   "How it works": { ja: "使い方を見る", zh: "如何使用？" },
   "You both love cafes and K-dramas": { ja: "二人ともカフェ巡りと韓国ドラマが好き", zh: "你们都喜欢探店和韩剧" },
@@ -174,6 +178,7 @@ export const EXTRA: Record<string, { ja: string; zh: string }> = {
   "Bring it back here": { ja: "この画面に戻す", zh: "回到此页面" },
   "Leave this chat?": { ja: "チャットを退出しますか？", zh: "要离开聊天吗？" },
   "The chat ends and you go back to the lobby.": { ja: "このチャットは終了し、ロビーに戻ります。", zh: "聊天将结束，并返回大厅。" },
+  "If you leave this page, your chat with your buddy ends.": { ja: "このページを離れると、バディとのチャットは終了します。", zh: "离开此页面后，与伙伴的聊天将结束。" },
   "My friends": { ja: "マイフレンド", zh: "我的好友" },
   "Tap Add friend in a chat and they show up here. When they're online, you can say hi again right away.": { ja: "チャットで「友だち追加」を押すとここに表示されます。オンラインならすぐにまた話しかけられます。", zh: "在聊天中点击“加好友”，对方就会出现在这里。对方在线时可以马上再次发起聊天。" },
   "AI · always available": { ja: "AI・いつでも話せます", zh: "AI · 随时可聊" },
@@ -204,4 +209,14 @@ export const EXTRA: Record<string, { ja: string; zh: string }> = {
   "No friends match.": { ja: "該当する友だちがいません。", zh: "没有匹配的好友。" },
   "Manage": { ja: "管理", zh: "管理" },
   "Open another window with the other role and it will show up here. Meanwhile, chat with an AI buddy.": { ja: "別のウィンドウで反対の役割のプロフィールで入るとここに表示されます。その間にAIバディと話してみましょう。", zh: "在另一个窗口用相反角色的资料登录，就会显示在这里。在此期间，可以先和 AI 伙伴聊聊。" },
+  "Keep chatting with AI translation when you get stuck": { ja: "言葉に詰まったらAI翻訳で会話を続ける", zh: "聊不下去时，借助 AI 翻译继续聊天" },
+  "Dankook University Championship entry": { ja: "檀国大学チャンピオンシップ出品作", zh: "檀国大学 Championship 参赛作品" },
+  "College of Social Sciences": { ja: "社会科学大学", zh: "社会科学学院" },
+  "School of Media & Communication": { ja: "メディアコミュニケーション学部", zh: "媒体传播学部" },
+  // hobbies
+  "Hobbies (optional)": { ja: "趣味（任意）", zh: "爱好（选填）" },
+  "What do you like to do in your free time? A shared hobby makes it easy to meet up.": { ja: "休みの日は何をして過ごしますか？趣味が同じだと一緒に会いやすくなります。", zh: "空闲时喜欢做什么？爱好相同更容易约出来见面。" },
+  "Other hobby": { ja: "その他の趣味", zh: "其他爱好" },
+  "e.g. rock climbing, film photography": { ja: "例：ボルダリング、フィルムカメラ", zh: "例如：攀岩、胶片摄影" },
+  "Hobbies": { ja: "趣味", zh: "爱好" },
 };

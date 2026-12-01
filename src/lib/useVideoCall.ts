@@ -5,17 +5,26 @@ import type { RTChannel } from "./realtime";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type VideoState = "off" | "requesting" | "incoming" | "connecting" | "on";
 
-function iceServers(): RTCIceServer[] {
-  const servers: RTCIceServer[] = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
-  const turn = process.env.NEXT_PUBLIC_TURN_URL;
-  if (turn) {
-    servers.push({
-      urls: turn.split(","),
-      username: process.env.NEXT_PUBLIC_TURN_USERNAME,
-      credential: process.env.NEXT_PUBLIC_TURN_CREDENTIAL,
-    });
+const STUN: RTCIceServer = { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] };
+
+/**
+ * ICE servers come from /api/turn, which issues short-lived TURN relay credentials. Without TURN,
+ * calls only connect when both people share a network; across networks the media needs a relay.
+ */
+let icePromise: Promise<RTCIceServer[]> | null = null;
+function loadIceServers(): Promise<RTCIceServer[]> {
+  if (!icePromise) {
+    icePromise = fetch("/api/turn", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((j: { iceServers?: RTCIceServer[] }) => (j.iceServers?.length ? j.iceServers : [STUN]))
+      .catch(() => {
+        icePromise = null; // retry next time
+        return [STUN];
+      });
+    // Credentials are time limited; refetch after an hour.
+    setTimeout(() => (icePromise = null), 60 * 60 * 1000);
   }
-  return servers;
+  return icePromise;
 }
 
 /**
@@ -59,14 +68,15 @@ export function useVideoCall(channel: RTChannel | null, myId: string, onSystem: 
   }, []);
 
   const createPeer = useCallback(
-    (stream: MediaStream) => {
-      const peer = new RTCPeerConnection({ iceServers: iceServers() });
+    async (stream: MediaStream) => {
+      const peer = new RTCPeerConnection({ iceServers: await loadIceServers() });
       stream.getTracks().forEach((t) => peer.addTrack(t, stream));
       peer.onicecandidate = (e) => {
         if (e.candidate) send("rtc", { kind: "ice", data: e.candidate.toJSON() });
       };
       peer.ontrack = (e) => {
-        setRemoteStream(e.streams[0]);
+        const remote = e.streams[0] ?? new MediaStream([e.track]);
+        setRemoteStream(remote);
         setState("on");
       };
       peer.onconnectionstatechange = () => {
@@ -91,7 +101,10 @@ export function useVideoCall(channel: RTChannel | null, myId: string, onSystem: 
     if (!channel) return;
     channel.on("video-request", (m) => {
       if (m.from === myId) return;
-      if (stateRef.current === "off") setState("incoming");
+      if (stateRef.current === "off") {
+        void loadIceServers();
+        setState("incoming");
+      }
     });
     channel.on("video-decline", (m) => {
       if (m.from === myId) return;
@@ -112,7 +125,7 @@ export function useVideoCall(channel: RTChannel | null, myId: string, onSystem: 
       setState("connecting");
       try {
         const stream = local.current ?? (await startMedia());
-        const peer = createPeer(stream);
+        const peer = await createPeer(stream);
         const offer = await peer.createOffer();
         await peer.setLocalDescription(offer);
         send("rtc", { kind: "offer", data: offer });
@@ -150,6 +163,7 @@ export function useVideoCall(channel: RTChannel | null, myId: string, onSystem: 
     micOn,
     camOn,
     request: () => {
+      void loadIceServers(); // warm up TURN credentials while the other side decides
       setState("requesting");
       send("video-request");
     },
@@ -161,7 +175,7 @@ export function useVideoCall(channel: RTChannel | null, myId: string, onSystem: 
       setState("connecting");
       try {
         const stream = await startMedia();
-        createPeer(stream);
+        await createPeer(stream);
         send("video-accept");
       } catch {
         sysRef.current("camera-error");
