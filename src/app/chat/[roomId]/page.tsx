@@ -48,6 +48,8 @@ export default function ChatRoom() {
   const [aiHelloDone, setAiHelloDone] = useState(false);
   const markAiHelloDone = useCallback(() => setAiHelloDone(true), []);
   const [confirmEnd, setConfirmEnd] = useState<"ai" | "human" | "leave" | null>(null);
+  // where a confirmed "leave" goes: the lobby, or the page of a header link tapped mid-chat
+  const [leaveTo, setLeaveTo] = useState("/lobby");
   // swipe from left to right to go back to the lobby (asks first, like the old Leave button)
   const [dragX, setDragX] = useState(0);
   const swipe = useRef<{ x: number; y: number; on: boolean } | null>(null);
@@ -70,7 +72,10 @@ export default function ChatRoom() {
     setDragX(Math.max(0, dx));
   }
   function onSwipeEnd() {
-    if (swipe.current?.on && dragX >= swipeGoal()) setConfirmEnd("leave");
+    if (swipe.current?.on && dragX >= swipeGoal()) {
+      setLeaveTo("/lobby");
+      setConfirmEnd("leave");
+    }
     swipe.current = null;
     setDragX(0);
   }
@@ -215,6 +220,39 @@ export default function ChatRoom() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [partnerLeft]);
 
+  // A header link (logo, Find a buddy, Friends, My profile) would drop the chat in one tap.
+  // Catch those taps before the link navigates and ask first, like the Leave button.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as HTMLElement | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin || url.pathname === location.pathname) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setLeaveTo(url.pathname + url.search + url.hash);
+      setConfirmEnd("leave");
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
+
+  // The browser's back (iOS edge swipe, Android back button) would also drop the chat.
+  // Keep one extra history entry on top of the chat; going back pops only that entry,
+  // so we put it back and ask first.
+  useEffect(() => {
+    if (!history.state?.__chatGuard) history.pushState({ ...history.state, __chatGuard: true }, "", location.href);
+    const onPop = () => {
+      if (history.state?.__chatGuard) return;
+      history.pushState({ ...history.state, __chatGuard: true }, "", location.href);
+      setLeaveTo("/lobby");
+      setConfirmEnd("leave");
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
   // Escape closes the confirmation dialogs
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -342,12 +380,12 @@ export default function ChatRoom() {
     leave();
   }
 
-  function leave() {
+  function leave(to = "/lobby") {
     if (video.state !== "off") video.end();
     stopAiVideo(false);
     channel?.send("bye", {});
     clearLog(roomId);
-    router.push("/lobby");
+    router.push(to);
   }
 
   function requestFriend() {
@@ -430,11 +468,14 @@ export default function ChatRoom() {
       >
         {/* header */}
         <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3">
-          {/* on a computer there is no swipe, so a back arrow leaves the room */}
+          {/* a back arrow leaves the room (asks first), on a phone too */}
           <button
             type="button"
-            className="-ml-2 hidden h-9 w-9 shrink-0 place-items-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-800 [@media(pointer:fine)]:grid"
-            onClick={() => setConfirmEnd("leave")}
+            className="-ml-2 grid h-9 w-9 shrink-0 place-items-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            onClick={() => {
+              setLeaveTo("/lobby");
+              setConfirmEnd("leave");
+            }}
             aria-label={tr("나가기", "Leave")}
             title={tr("나가기", "Leave")}
           >
@@ -861,7 +902,9 @@ export default function ChatRoom() {
             </p>
             <p className="mt-1 text-sm text-slate-600">
               {confirmEnd === "leave"
-                ? tr("나가면 이 대화가 종료되고 로비로 돌아가요.", "The chat ends and you go back to the lobby.")
+                ? leaveTo === "/lobby"
+                  ? tr("나가면 이 대화가 종료되고 로비로 돌아가요.", "The chat ends and you go back to the lobby.")
+                  : tr("이 페이지를 떠나면 버디와의 대화가 종료돼요.", "If you leave this page, your chat with your buddy ends.")
                 : tr("화상만 종료되고, 텍스트 채팅은 계속 이어져요.", "Only the video ends. Your text chat continues.")}
             </p>
             <div className="mt-5 grid grid-cols-2 gap-2">
@@ -871,7 +914,7 @@ export default function ChatRoom() {
               <button
                 className="btn bg-red-600 text-white hover:bg-red-700"
                 onClick={() => {
-                  if (confirmEnd === "leave") leave();
+                  if (confirmEnd === "leave") leave(leaveTo);
                   else if (confirmEnd === "ai") stopAiVideo();
                   else video.end();
                   setConfirmEnd(null);

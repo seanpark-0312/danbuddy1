@@ -176,6 +176,7 @@ export const ZH_TW: Record<string, string> = {
   "Bring it back here": "回到此頁面",
   "Leave this chat?": "要離開聊天嗎？",
   "The chat ends and you go back to the lobby.": "聊天將結束，並返回大廳。",
+  "If you leave this page, your chat with your buddy ends.": "離開此頁面後，與夥伴的聊天將結束。",
   "My friends": "我的好友",
   "Tap Add friend in a chat and they show up here. When they're online, you can say hi again right away.": "在聊天中點選「加好友」，對方就會出現在這裡。對方在線上時，可以馬上再次發起聊天。",
   "AI · always available": "AI · 隨時可聊",
@@ -264,4 +265,7 @@ export const ZH_TW: Record<string, string> = {
   "Camping": "露營",
   "Exhibitions & shows": "看展覽·看表演",
   "Volunteering": "志工服務",
+  "Create your profile first": "請先建立你的個人檔案",
+  "You can see your friends after you set up a profile.": "建立個人檔案後即可查看好友列表。",
+  "Create my profile": "去建立個人檔案",
 };

@@ -18,6 +18,8 @@
 }
 
 html {
+  /* The design is light-only: opt out of forced dark modes (Chrome/Samsung Internet on Android). */
+  color-scheme: only light;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
@@ -26,6 +28,12 @@ h1,
 h2,
 h3 {
   text-wrap: balance;
+}
+
+/* Avoid a lone word or quote mark on the last line of body text. */
+p,
+li {
+  text-wrap: pretty;
 }
 
 /* Keyboard focus for links and other controls that don't use .btn */
