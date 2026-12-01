@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   creator: `${AUTHOR_KO} (${AUTHOR_EN})`,
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#00489b" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#00489b", colorScheme: "only light" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
