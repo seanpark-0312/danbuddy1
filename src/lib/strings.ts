@@ -175,6 +175,7 @@ export const EXTRA: Record<string, { ja: string; zh: string }> = {
   "Bring it back here": { ja: "この画面に戻す", zh: "回到此页面" },
   "Leave this chat?": { ja: "チャットを退出しますか？", zh: "要离开聊天吗？" },
   "The chat ends and you go back to the lobby.": { ja: "このチャットは終了し、ロビーに戻ります。", zh: "聊天将结束，并返回大厅。" },
+  "If you leave this page, your chat with your buddy ends.": { ja: "このページを離れると、バディとのチャットは終了します。", zh: "离开此页面后，与伙伴的聊天将结束。" },
   "My friends": { ja: "マイフレンド", zh: "我的好友" },
   "Tap Add friend in a chat and they show up here. When they're online, you can say hi again right away.": { ja: "チャットで「友だち追加」を押すとここに表示されます。オンラインならすぐにまた話しかけられます。", zh: "在聊天中点击“加好友”，对方就会出现在这里。对方在线时可以马上再次发起聊天。" },
   "AI · always available": { ja: "AI・いつでも話せます", zh: "AI · 随时可聊" },
