@@ -28,6 +28,12 @@ h3 {
   text-wrap: balance;
 }
 
+/* Avoid a lone word or quote mark on the last line of body text. */
+p,
+li {
+  text-wrap: pretty;
+}
+
 /* Keyboard focus for links and other controls that don't use .btn */
 a:focus-visible,
 button:focus-visible,
