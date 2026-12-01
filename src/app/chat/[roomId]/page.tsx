@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { LANGS, useLang, useT } from "@/lib/i18n";
 import { track } from "@/lib/analytics";
+import { useTimed } from "@/lib/useTimed";
 import {
   addFriend,
   block,
@@ -184,7 +185,10 @@ export default function ChatRoom() {
     c.on("friend-ok", ({ from }: { from: Profile }) => {
       addFriend(me.uid, from);
       setPartnerState(from);
-      if (friendRef.current !== "friends") addSystem("friend-added");
+      if (friendRef.current !== "friends") {
+        addSystem("friend-added");
+        track("friend_added", { buddy_type: "human", method: "request_accepted" });
+      }
       setFriend("friends");
     });
     c.on("friend-no", () => {
@@ -230,6 +234,15 @@ export default function ChatRoom() {
   voiceOnRef.current = voiceOn;
   const messagesRef = useRef<ChatMessage[]>([]);
   messagesRef.current = messages;
+
+  // GA: how long people stay in a chat room and how long video calls last
+  const mySent = messages.filter((m) => m.from === me?.id).length;
+  useTimed(!!me, (sec) =>
+    track("chat_end", { buddy_type: isAi ? "ai" : "human", duration_sec: sec, message_count: mySent, total_messages: messages.length }),
+  );
+  useTimed(video.state === "on" || aiVideo.state === "on", (sec) =>
+    track("video_call_end", { buddy_type: isAi ? "ai" : "human", duration_sec: sec }),
+  );
 
   function stopAiVideo(announce = true) {
     if (aiVideo.state === "off") return;
@@ -356,6 +369,7 @@ export default function ChatRoom() {
     setMessages(next);
     setDraft("");
     setPhoto(null);
+    if (photo) track("photo_sent", { buddy_type: isAi ? "ai" : "human" });
     if (!next.some((m) => m.from === me.id && m.id !== msg.id)) track("chat_start", { buddy_type: isAi ? "ai" : "human" });
     if (isAi) askAiBuddy(next);
     else channel?.send("msg", msg);
@@ -380,6 +394,7 @@ export default function ChatRoom() {
       return;
     }
     setTranslations((t) => ({ ...t, [m.id]: { text: null, loading: true } }));
+    track("translate_used", { kind: "message", buddy_type: isAi ? "ai" : "human" });
     const data = await translateText(m.text, lang);
     setTranslations((t) => ({
       ...t,
@@ -398,6 +413,7 @@ export default function ChatRoom() {
     if (!draft.trim() || !partner) return;
     setDraftError(null);
     setDraftBusy(true);
+    track("translate_used", { kind: "draft", buddy_type: isAi ? "ai" : "human" });
     try {
       const target = partner.role === "korean" ? "ko" : "en";
       const data = await translateText(draft, target);
@@ -429,10 +445,12 @@ export default function ChatRoom() {
       addFriend(me.uid, partner, true);
       setFriend("friends");
       addSystem("friend-added");
+      track("friend_added", { buddy_type: "ai", method: "ai_buddy" });
       askAiBuddy(messagesRef.current, "friend");
       return;
     }
     setFriend("sent");
+    track("friend_request_sent", { buddy_type: "human" });
     channel?.send("friend-req", { from: me });
   }
 
@@ -442,8 +460,10 @@ export default function ChatRoom() {
       addFriend(me.uid, partner);
       setFriend("friends");
       addSystem("friend-added");
+      track("friend_added", { buddy_type: "human", method: "accepted_request" });
       channel?.send("friend-ok", { from: me });
     } else {
+      track("friend_request_declined", { buddy_type: "human" });
       setFriend("none");
       channel?.send("friend-no", {});
     }
@@ -683,7 +703,10 @@ export default function ChatRoom() {
             <button className="btn-ghost px-3 py-1.5" onClick={video.decline}>
               {tr("거절", "Decline")}
             </button>
-            <button className="btn-primary px-3 py-1.5" onClick={video.accept}>
+            <button className="btn-primary px-3 py-1.5" onClick={() => {
+                track("video_call_accept", { buddy_type: "human" });
+                video.accept();
+              }}>
               {tr("수락", "Accept")}
             </button>
           </div>
