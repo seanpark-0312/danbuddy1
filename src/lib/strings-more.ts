@@ -485,4 +485,11 @@ export const MORE: Record<string, [string, string, string, string, string]> = {
   "Dankook University Championship entry": ["Proyecto para el Championship de la Universidad Dankook", "Projet pour le Championship de l’Université Dankook", "Beitrag zum Dankook University Championship", "Проект для Championship Университета Данкук", "Данкук университеті Championship байқауына жоба"],
   "College of Social Sciences": ["Facultad de Ciencias Sociales", "Faculté des sciences sociales", "Fakultät für Sozialwissenschaften", "Факультет социальных наук", "Әлеуметтік ғылымдар факультеті"],
   "School of Media & Communication": ["Escuela de Medios y Comunicación", "École des médias et de la communication", "Fachbereich Medien & Kommunikation", "Школа медиа и коммуникаций", "Медиа және коммуникация мектебі"],
+  "Keep chatting with AI translation when you get stuck": [
+    "Si te atascas, sigue la charla con la traducción de la IA",
+    "Bloqué ? Continue la discussion grâce à la traduction de l’IA",
+    "Wenn du nicht weiterweißt, hilft die KI-Übersetzung",
+    "Застряли? Продолжайте разговор с переводом от ИИ",
+    "Тығырыққа тірелсеңіз, ЖИ аудармасымен әңгімені жалғастырыңыз",
+  ],
 };

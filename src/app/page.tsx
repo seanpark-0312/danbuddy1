@@ -3,6 +3,19 @@ import Link from "next/link";
 import { useT } from "@/lib/i18n";
 import Crew from "@/components/Crew";
 
+/** Keep a short quoted phrase ('AI 연습 버디', 「…」, «…») on one line so the quote mark never dangles at a line end. */
+function keepQuotes(text: string) {
+  return text.split(/((?<=^|\s)'[^'\n]{1,24}'|‘[^’\n]{1,24}’|“[^”\n]{1,24}”|„[^“\n]{1,32}“|«[^»\n]{1,32}»|「[^」\n]{1,24}」|『[^』\n]{1,24}』)/).map((part, i) =>
+    i % 2 ? (
+      <span key={i} className="whitespace-nowrap">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
 export default function Home() {
   const tr = useT();
   const features = [
@@ -102,9 +115,11 @@ export default function Home() {
           ))}
         </ol>
         <p className="mt-6 rounded-xl bg-brand-50 p-3 text-sm text-brand-900">
-          {tr(
-            "혼자 체험해 보신다면: 브라우저 창 두 개로 각각 한국 학생·유학생 프로필을 만들어 서로 매칭하거나, 로비의 'AI 연습 버디'와 대화해 보세요.",
-            "Trying it alone? Open two browser windows with a Korean and an international profile and match them, or chat with the 'AI practice buddy' in the lobby.",
+          {keepQuotes(
+            tr(
+              "혼자 체험해 보신다면: 브라우저 창 두 개로 각각 한국 학생·유학생 프로필을 만들어 서로 매칭하거나, 로비의 'AI 연습 버디'와 대화해 보세요.",
+              "Trying it alone? Open two browser windows with a Korean and an international profile and match them, or chat with the 'AI practice buddy' in the lobby.",
+            ),
           )}
         </p>
       </section>
@@ -114,7 +129,7 @@ export default function Home() {
           <div key={f.title} className="card p-4 md:p-5">
             <div className="text-xs font-bold text-[#7a8db0]">{f.icon}</div>
             <h3 className="mt-1.5 text-[15.5px] font-semibold text-slate-900 md:text-[17px]">{f.title}</h3>
-            <p className="mt-1 text-[13px] leading-normal text-slate-500 md:text-sm">{f.body}</p>
+            <p className="mt-1 text-[13px] leading-normal text-slate-500 md:text-sm">{keepQuotes(f.body)}</p>
           </div>
         ))}
       </section>
