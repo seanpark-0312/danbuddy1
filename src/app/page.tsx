@@ -88,7 +88,7 @@ export default function Home() {
             className="absolute -inset-x-5 -bottom-8 h-[260px] md:-bottom-10 md:-right-2 md:left-auto md:h-[440px] md:w-[720px]"
             style={{ background: "radial-gradient(ellipse 55% 52% at 50% 58%, rgba(255,255,255,.55), rgba(255,255,255,.22) 55%, transparent 78%)" }}
           />
-          <Crew className="crew-glow absolute inset-x-2 bottom-12 md:inset-x-auto md:-bottom-1.5 md:right-[4%] md:w-[92%]" />
+          <Crew className="crew-glow absolute inset-x-2 bottom-12 mx-auto max-w-[460px] md:inset-x-auto md:max-w-none md:-bottom-1.5 md:right-[4%] md:w-[92%]" />
         </div>
       </section>
 

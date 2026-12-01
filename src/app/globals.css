@@ -18,6 +18,8 @@
 }
 
 html {
+  /* The design is light-only: opt out of forced dark modes (Chrome/Samsung Internet on Android). */
+  color-scheme: only light;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
