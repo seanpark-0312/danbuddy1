@@ -238,6 +238,21 @@ export default function ChatRoom() {
     return () => document.removeEventListener("click", onClick, true);
   }, []);
 
+  // The browser's back (iOS edge swipe, Android back button) would also drop the chat.
+  // Keep one extra history entry on top of the chat; going back pops only that entry,
+  // so we put it back and ask first.
+  useEffect(() => {
+    if (!history.state?.__chatGuard) history.pushState({ ...history.state, __chatGuard: true }, "", location.href);
+    const onPop = () => {
+      if (history.state?.__chatGuard) return;
+      history.pushState({ ...history.state, __chatGuard: true }, "", location.href);
+      setLeaveTo("/lobby");
+      setConfirmEnd("leave");
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
   // Escape closes the confirmation dialogs
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -452,10 +467,10 @@ export default function ChatRoom() {
       >
         {/* header */}
         <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3">
-          {/* on a computer there is no swipe, so a back arrow leaves the room */}
+          {/* a back arrow leaves the room (asks first), on a phone too */}
           <button
             type="button"
-            className="-ml-2 hidden h-9 w-9 shrink-0 place-items-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-800 [@media(pointer:fine)]:grid"
+            className="-ml-2 grid h-9 w-9 shrink-0 place-items-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-800"
             onClick={() => {
               setLeaveTo("/lobby");
               setConfirmEnd("leave");
