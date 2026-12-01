@@ -5,7 +5,7 @@ import { LANGS, useLang, useT } from "@/lib/i18n";
 import { addFriend, block, clearLog, getPartner, hasSessionProfile, isFriend, loadLog, loadProfile, saveLog } from "@/lib/profile";
 import { openChannel, type RTChannel } from "@/lib/realtime";
 import { useVideoCall } from "@/lib/useVideoCall";
-import { sharedInterests } from "@/lib/matching";
+import { sharedHobbies, sharedInterests } from "@/lib/matching";
 import type { ChatMessage, Profile } from "@/lib/types";
 import { Avatar, useLabels } from "@/components/ProfileBits";
 import { AiBuddyScreen, BuddyLiveVideo, speak, useAiVideo } from "@/components/AiVideo";
@@ -439,6 +439,7 @@ export default function ChatRoom() {
   }
 
   const shared = sharedInterests(me, partner);
+  const sharedH = sharedHobbies(me, partner);
   const aiBuddy = isAi ? buddyById(partner.id) : undefined;
   const aiKey = aiBuddy?.key ?? "emma";
   const aiName = aiBuddy?.name ?? partner.nickname;
@@ -668,9 +669,9 @@ export default function ChatRoom() {
                   "대화 내용은 서버에 저장되지 않아요. 개인정보(연락처, 주소)는 신중하게 공유해 주세요.",
                   "Messages are not stored on a server. Be careful sharing personal info (phone, address).",
                 )}
-            {shared.length > 0 && (
+            {shared.length + sharedH.length > 0 && (
               <span className="mt-0.5 block font-semibold text-brand-600">
-                {tr("공통 관심사", "In common")}: {shared.map(labels.interest).join(", ")}
+                {tr("공통 관심사", "In common")}: {[...shared.map(labels.interest), ...sharedH.map(labels.hobby)].join(", ")}
               </span>
             )}
           </div>

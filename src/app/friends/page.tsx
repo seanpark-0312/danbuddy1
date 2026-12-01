@@ -7,7 +7,7 @@ import { getFriends, hasSessionProfile, loadProfile, removeFriend } from "@/lib/
 import { openChannel } from "@/lib/realtime";
 import { buddyById } from "@/lib/aiBuddies";
 import type { Friend, Profile } from "@/lib/types";
-import { Avatar, RoleBadge, useLabels } from "@/components/ProfileBits";
+import { Avatar, HobbyTags, RoleBadge, useLabels } from "@/components/ProfileBits";
 
 interface Presence {
   profile: Profile;
@@ -118,6 +118,7 @@ export default function Friends() {
                     </span>
                   ))}
                 </div>
+                <HobbyTags p={p} />
                 <p className="mt-3 text-[11px] text-slate-400">
                   {tr("{date}에 친구가 됐어요", "Friends since {date}", {
                     date: new Date(f.since).toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" }),

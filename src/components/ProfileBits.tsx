@@ -1,6 +1,6 @@
 "use client";
 import { pickLabel, useLang, useT } from "@/lib/i18n";
-import { GOALS, INTERESTS, LEVELS, type Profile } from "@/lib/types";
+import { GOALS, HOBBIES, INTERESTS, LEVELS, type Profile } from "@/lib/types";
 
 export function useLabels() {
   const { lang } = useLang();
@@ -10,6 +10,10 @@ export function useLabels() {
     interest: (k: string) => {
       const i = INTERESTS.find((x) => x.key === k);
       return i ? pick(i) : k;
+    },
+    hobby: (k: string) => {
+      const h = HOBBIES.find((x) => x.key === k);
+      return h ? pick(h) : k;
     },
     goal: (p: Profile, k: string) => {
       const g = GOALS[p.role].find((x) => x.key === k);
@@ -40,6 +44,27 @@ export function Avatar({ p, size = "md" }: { p: Profile; size?: "sm" | "md" | "l
     <span aria-hidden="true" className={`grid shrink-0 place-items-center rounded-full font-semibold text-white ${cls}`} style={{ background: tone }}>
       {initial}
     </span>
+  );
+}
+
+/** Hobby tags for a profile card: listed hobbies plus the free-text one. Shared hobbies are highlighted. */
+export function HobbyTags({ p, shared = [] }: { p: Profile; shared?: string[] }) {
+  const l = useLabels();
+  const list = p.hobbies ?? [];
+  const note = p.hobbyNote?.trim();
+  if (!list.length && !note) return null;
+  return (
+    <div className="mt-1.5 flex flex-wrap gap-1">
+      {list.map((k) => (
+        <span
+          key={k}
+          className={`rounded border px-1.5 py-0.5 text-xs ${shared.includes(k) ? "border-brand-600 bg-brand-600 text-white" : "border-slate-200 bg-white text-slate-600"}`}
+        >
+          <span aria-hidden>{HOBBIES.find((h) => h.key === k)?.icon}</span> {l.hobby(k)}
+        </span>
+      ))}
+      {note && <span className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-xs text-slate-600">{note}</span>}
+    </div>
   );
 }
 

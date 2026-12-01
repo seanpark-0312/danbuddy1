@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { pickLabel, useLang, useT, type Lang } from "@/lib/i18n";
 import { getSessionId, hasSessionProfile, loadProfile, saveProfile } from "@/lib/profile";
-import { AVATARS, GOALS, INTERESTS, LEVELS, type Level, type Profile, type Role } from "@/lib/types";
+import { AVATARS, GOALS, HOBBIES, INTERESTS, LEVELS, type Level, type Profile, type Role } from "@/lib/types";
 
 const EMPTY: Omit<Profile, "id"> = {
   nickname: "",
@@ -14,6 +14,8 @@ const EMPTY: Omit<Profile, "id"> = {
   koreanLevel: "native",
   englishLevel: "basic",
   interests: [],
+  hobbies: [],
+  hobbyNote: "",
   goals: [],
   intro: "",
 };
@@ -29,14 +31,18 @@ export default function Onboard() {
 
   useEffect(() => {
     const saved = loadProfile();
-    if (saved) setP(saved);
+    if (saved) setP({ ...EMPTY, ...saved, hobbies: saved.hobbies ?? [], hobbyNote: saved.hobbyNote ?? "" });
     setEditing(hasSessionProfile());
     setLoaded(true);
   }, []);
 
   const set = <K extends keyof typeof p>(k: K, v: (typeof p)[K]) => setP((prev) => ({ ...prev, [k]: v }));
-  const toggle = (k: "interests" | "goals", v: string) =>
-    setP((prev) => ({ ...prev, [k]: prev[k].includes(v) ? prev[k].filter((x) => x !== v) : [...prev[k], v] }));
+  const toggle = (k: "interests" | "goals" | "hobbies", v: string) =>
+    setP((prev) => {
+      const list = prev[k] ?? [];
+      return { ...prev, [k]: list.includes(v) ? list.filter((x) => x !== v) : [...list, v] };
+    });
+  const hobbies = p.hobbies ?? [];
 
   function chooseRole(role: Role) {
     setP((prev) => ({
@@ -57,7 +63,7 @@ export default function Onboard() {
       setTried(true);
       return;
     }
-    saveProfile({ ...p, nickname: p.nickname.trim(), id: getSessionId() });
+    saveProfile({ ...p, nickname: p.nickname.trim(), hobbyNote: p.hobbyNote?.trim() ?? "", id: getSessionId() });
     router.push("/lobby");
   }
 
@@ -151,6 +157,38 @@ export default function Onboard() {
               </button>
             ))}
           </div>
+        </section>
+
+        <section className="card p-5">
+          <h2 className="font-semibold">{tr("취미 활동 (선택)", "Hobbies (optional)")}</h2>
+          <p className="mt-1 text-sm text-slate-500">
+            {tr("쉬는 날 뭐 하면서 놀아요? 취미가 같으면 같이 만나기 쉬워요.", "What do you like to do in your free time? A shared hobby makes it easy to meet up.")}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {HOBBIES.map((h) => (
+              <button
+                type="button"
+                key={h.key}
+                aria-pressed={hobbies.includes(h.key)}
+                onClick={() => toggle("hobbies", h.key)}
+                className={`chip ${hobbies.includes(h.key) ? "border-brand-500 bg-brand-50 text-brand-700" : "border-slate-300 bg-white text-slate-700"}`}
+              >
+                <span aria-hidden>{h.icon}</span> {pickLabel(h, lang)}
+              </button>
+            ))}
+          </div>
+          <label className="mt-4 block space-y-1.5">
+            <span className="text-sm font-medium">{tr("직접 입력", "Other hobby")}</span>
+            <input
+              className="input"
+              name="hobbyNote"
+              autoComplete="off"
+              value={p.hobbyNote ?? ""}
+              maxLength={40}
+              onChange={(e) => set("hobbyNote", e.target.value)}
+              placeholder={tr("예: 클라이밍, 필름 카메라", "e.g. rock climbing, film photography")}
+            />
+          </label>
         </section>
 
         <section className="card p-5">
