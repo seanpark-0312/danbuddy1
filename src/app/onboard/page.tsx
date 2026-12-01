@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { pickLabel, useLang, useT, type Lang } from "@/lib/i18n";
+import { track } from "@/lib/analytics";
 import { getSessionId, hasSessionProfile, loadProfile, saveProfile } from "@/lib/profile";
 import { AVATARS, GOALS, HOBBIES, INTERESTS, LEVELS, type Level, type Profile, type Role } from "@/lib/types";
 
@@ -63,6 +64,7 @@ export default function Onboard() {
       setTried(true);
       return;
     }
+    track("profile_created", { role: p.role, country: p.country, interests: p.interests.length, goals: p.goals.length });
     saveProfile({ ...p, nickname: p.nickname.trim(), hobbyNote: p.hobbyNote?.trim() ?? "", id: getSessionId() });
     router.push("/lobby");
   }

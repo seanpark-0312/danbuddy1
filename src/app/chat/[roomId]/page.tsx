@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { LANGS, useLang, useT } from "@/lib/i18n";
+import { track } from "@/lib/analytics";
 import {
   addFriend,
   block,
@@ -355,6 +356,7 @@ export default function ChatRoom() {
     setMessages(next);
     setDraft("");
     setPhoto(null);
+    if (!next.some((m) => m.from === me.id && m.id !== msg.id)) track("chat_start", { buddy_type: isAi ? "ai" : "human" });
     if (isAi) askAiBuddy(next);
     else channel?.send("msg", msg);
   }
@@ -917,6 +919,7 @@ export default function ChatRoom() {
                 className="btn-primary"
                 onClick={() => {
                   setShowVideoRules(false);
+                  track("video_call_start", { buddy_type: isAi ? "ai" : "human" });
                   if (isAi) aiVideo.start(() => askAiBuddy(messagesRef.current, "video-on"));
                   else video.request();
                 }}
