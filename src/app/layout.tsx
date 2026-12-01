@@ -4,6 +4,7 @@ import "./globals.css";
 import { LangProvider } from "@/lib/i18n";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Analytics from "@/components/Analytics";
 import { AUTHOR_EMAIL, AUTHOR_EN, AUTHOR_KO } from "@/lib/credit";
 
 export const metadata: Metadata = {
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div id="content">{children}</div>
           <Footer />
         </LangProvider>
+        <Analytics />
       </body>
     </html>
   );

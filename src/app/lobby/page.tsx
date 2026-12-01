@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useLang, useT } from "@/lib/i18n";
+import { track } from "@/lib/analytics";
 import { getBlocked, getFriends, hasSessionProfile, loadProfile, removeFriend, setPartner } from "@/lib/profile";
 import { isDemoMode, openChannel, type RTChannel } from "@/lib/realtime";
 import { matchScore, sharedHobbies, sharedInterests } from "@/lib/matching";
@@ -61,6 +62,7 @@ export default function Lobby() {
   const go = useCallback(
     (roomId: string, partner: Profile) => {
       setPartner(roomId, partner);
+      track("buddy_match", { buddy_type: "human", partner_country: partner.country });
       router.push(`/chat/${roomId}`);
     },
     [router],
@@ -193,14 +195,19 @@ export default function Lobby() {
   }
 
   function chatWithFriend(f: Friend, online?: Presence) {
-    if (f.ai) router.push(`/chat/ai-${buddyById(f.uid)?.key ?? "emma"}-${crypto.randomUUID().slice(0, 8)}`);
-    else if (online) requestChat(online.profile);
+    if (f.ai) {
+      track("buddy_match", { buddy_type: "ai", buddy: buddyById(f.uid)?.key ?? "emma", source: "friend" });
+      router.push(`/chat/ai-${buddyById(f.uid)?.key ?? "emma"}-${crypto.randomUUID().slice(0, 8)}`);
+    } else if (online) requestChat(online.profile);
   }
 
   if (!me) return null;
   // all AI buddies are always available; the ones that fit my role come first
   const aiOrder: BuddyKey[] = me.role === "korean" ? INTERNATIONAL_BUDDIES : ["minjun", ...INTERNATIONAL_BUDDIES];
-  const openAi = (k: BuddyKey) => router.push(`/chat/ai-${k}-${crypto.randomUUID().slice(0, 8)}`);
+  const openAi = (k: BuddyKey) => {
+    track("buddy_match", { buddy_type: "ai", buddy: k, source: "lobby" });
+    router.push(`/chat/ai-${k}-${crypto.randomUUID().slice(0, 8)}`);
+  };
   const friendUids = new Set(friends.map((f) => f.uid));
   const pendingProfile = others.find((o) => o.profile.id === pendingTo)?.profile;
 
