@@ -86,17 +86,7 @@ export default function Home() {
         {tr("버디 만나러 가기", "Find my buddy")} →
       </Link>
 
-      <section className="enter-3 mt-4 grid grid-cols-2 gap-3 md:mt-6 md:grid-cols-4 md:gap-4">
-        {features.map((f) => (
-          <div key={f.title} className="card p-4 md:p-5">
-            <div className="text-xs font-bold text-[#7a8db0]">{f.icon}</div>
-            <h3 className="mt-1.5 text-[15.5px] font-semibold text-slate-900 md:text-[17px]">{f.title}</h3>
-            <p className="mt-1 text-[13px] leading-normal text-slate-500 md:text-sm">{f.body}</p>
-          </div>
-        ))}
-      </section>
-
-      <section className="mt-10 card p-6 md:p-8">
+      <section className="enter-3 mt-4 card p-5 md:mt-6 md:p-8">
         <h2 className="text-xl font-bold text-brand-900">{tr("이렇게 사용해요", "How to use")}</h2>
         <ol className="mt-4 grid gap-4 md:grid-cols-4">
           {[
@@ -118,6 +108,17 @@ export default function Home() {
           )}
         </p>
       </section>
+
+      <section className="mt-6 grid grid-cols-2 gap-3 md:mt-8 md:grid-cols-4 md:gap-4">
+        {features.map((f) => (
+          <div key={f.title} className="card p-4 md:p-5">
+            <div className="text-xs font-bold text-[#7a8db0]">{f.icon}</div>
+            <h3 className="mt-1.5 text-[15.5px] font-semibold text-slate-900 md:text-[17px]">{f.title}</h3>
+            <p className="mt-1 text-[13px] leading-normal text-slate-500 md:text-sm">{f.body}</p>
+          </div>
+        ))}
+      </section>
+
     </main>
   );
 }
