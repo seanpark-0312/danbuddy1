@@ -243,4 +243,7 @@ export const ZH_TW: Record<string, string> = {
   "Dankook University Championship entry": "檀國大學 Championship 參賽作品",
   "College of Social Sciences": "社會科學學院",
   "School of Media & Communication": "媒體傳播學部",
+  "Create your profile first": "請先建立你的個人檔案",
+  "You can see your friends after you set up a profile.": "建立個人檔案後即可查看好友列表。",
+  "Create my profile": "去建立個人檔案",
 };
