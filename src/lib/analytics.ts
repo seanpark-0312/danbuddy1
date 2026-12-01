@@ -20,3 +20,4 @@ export function track(event: string, params: Params = {}) {
     /* analytics must never break the app */
   }
 }
+
