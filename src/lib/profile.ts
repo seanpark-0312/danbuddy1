@@ -115,6 +115,44 @@ export function removeFriend(myUid: string | undefined, uid: string) {
   try {
     localStorage.setItem(friendsKey(myUid), JSON.stringify(getFriends(myUid).filter((f) => f.uid !== uid)));
   } catch {}
+  clearFriendHistory(myUid, uid);
+}
+
+/* ---------- chat history with a friend (kept on this device only, never on a server) ---------- */
+
+const historyKey = (myUid: string, friendUid: string) => `danbuddy.history.${myUid}.${friendUid}`;
+const HISTORY_MAX = 300;
+
+/** Stored messages say "me" or "them" instead of a tab id, because each new tab or room gets a new id. */
+type StoredMessage = Omit<ChatMessage, "from"> & { from: "me" | "them" };
+
+export function loadFriendHistory(myUid: string | undefined, friendUid: string, meId: string, partnerId: string): ChatMessage[] {
+  if (!myUid) return [];
+  try {
+    const list = JSON.parse(localStorage.getItem(historyKey(myUid, friendUid)) ?? "[]") as StoredMessage[];
+    return list.map((m) => ({ ...m, from: m.from === "me" ? meId : partnerId }));
+  } catch {
+    return [];
+  }
+}
+
+export function saveFriendHistory(myUid: string | undefined, friendUid: string, meId: string, messages: ChatMessage[]) {
+  if (!myUid) return;
+  const list: StoredMessage[] = messages
+    .filter((m) => m.from !== "system")
+    .slice(-HISTORY_MAX)
+    // photos are large, so the history keeps a placeholder instead of the image
+    .map(({ image, ...m }) => ({ ...m, text: image && !m.text ? "📷" : m.text, from: m.from === meId ? "me" : "them" }));
+  try {
+    localStorage.setItem(historyKey(myUid, friendUid), JSON.stringify(list));
+  } catch {}
+}
+
+export function clearFriendHistory(myUid: string | undefined, friendUid: string) {
+  if (!myUid) return;
+  try {
+    localStorage.removeItem(historyKey(myUid, friendUid));
+  } catch {}
 }
 
 /* ---------- chat log (this tab only, cleared when you leave the room) ---------- */

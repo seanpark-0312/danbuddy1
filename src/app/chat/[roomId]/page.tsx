@@ -2,7 +2,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { LANGS, useLang, useT } from "@/lib/i18n";
-import { addFriend, block, clearLog, getPartner, hasSessionProfile, isFriend, loadLog, loadProfile, saveLog } from "@/lib/profile";
+import {
+  addFriend,
+  block,
+  clearLog,
+  friendKey,
+  getPartner,
+  hasSessionProfile,
+  isFriend,
+  loadFriendHistory,
+  loadLog,
+  loadProfile,
+  saveFriendHistory,
+  saveLog,
+} from "@/lib/profile";
 import { openChannel, type RTChannel } from "@/lib/realtime";
 import { useVideoCall } from "@/lib/useVideoCall";
 import { sharedHobbies, sharedInterests } from "@/lib/matching";
@@ -120,6 +133,26 @@ export default function ChatRoom() {
   useEffect(() => {
     if (me && partner) setFriend((f) => (isFriend(me.uid, partner) ? "friends" : f === "friends" ? "none" : f));
   }, [me, partner]);
+
+  // A chat with a friend picks up where it left off: the earlier messages are kept on this device.
+  // With someone who is not a friend, the chat is gone once you leave the room.
+  const historyLoaded = useRef(false);
+  useEffect(() => {
+    if (!me || !partner || historyLoaded.current) return;
+    historyLoaded.current = true;
+    if (restored.current || !isFriend(me.uid, partner)) return;
+    const past = loadFriendHistory(me.uid, friendKey(partner), me.id, partner.id);
+    if (!past.length) return;
+    setMessages((now) => [
+      { id: crypto.randomUUID(), from: "system", text: "history-restored", ts: past[0].ts },
+      ...past.filter((m) => !now.some((x) => x.id === m.id)),
+      ...now,
+    ]);
+  }, [me, partner]);
+
+  useEffect(() => {
+    if (friend === "friends" && me && partner && messages.length) saveFriendHistory(me.uid, friendKey(partner), me.id, messages);
+  }, [friend, me, partner, messages]);
 
   // realtime room
   useEffect(() => {
@@ -423,6 +456,9 @@ export default function ChatRoom() {
         "video-failed": tr("화상 연결에 실패했어요. 네트워크를 확인해 주세요.", "Video connection failed. Check your network."),
         "camera-error": tr("카메라·마이크를 사용할 수 없어요. 브라우저 권한을 확인해 주세요.", "Camera or microphone is unavailable. Check browser permissions."),
         "friend-added": tr("{name} 님과 친구가 됐어요. 로비의 '내 친구'에서 다시 대화를 신청할 수 있어요.", "You and {name} are now friends. Find them under My friends in the lobby.", {
+          name: partner?.nickname ?? "",
+        }),
+        "history-restored": tr("{name} 님과의 이전 대화예요. 친구와의 대화는 이 기기에만 저장돼요.", "Your earlier chat with {name}. Chats with friends are saved on this device only.", {
           name: partner?.nickname ?? "",
         }),
         "friend-declined": tr("상대가 친구 신청을 다음으로 미뤘어요.", "Your buddy said not now to the friend request."),
