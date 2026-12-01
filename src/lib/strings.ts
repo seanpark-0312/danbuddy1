@@ -209,4 +209,10 @@ export const EXTRA: Record<string, { ja: string; zh: string }> = {
   "Dankook University Championship entry": { ja: "檀国大学チャンピオンシップ出品作", zh: "檀国大学 Championship 参赛作品" },
   "College of Social Sciences": { ja: "社会科学大学", zh: "社会科学学院" },
   "School of Media & Communication": { ja: "メディアコミュニケーション学部", zh: "媒体传播学部" },
+  // hobbies
+  "Hobbies (optional)": { ja: "趣味（任意）", zh: "爱好（选填）" },
+  "What do you like to do in your free time? A shared hobby makes it easy to meet up.": { ja: "休みの日は何をして過ごしますか？趣味が同じだと一緒に会いやすくなります。", zh: "空闲时喜欢做什么？爱好相同更容易约出来见面。" },
+  "Other hobby": { ja: "その他の趣味", zh: "其他爱好" },
+  "e.g. rock climbing, film photography": { ja: "例：ボルダリング、フィルムカメラ", zh: "例如：攀岩、胶片摄影" },
+  "Hobbies": { ja: "趣味", zh: "爱好" },
 };

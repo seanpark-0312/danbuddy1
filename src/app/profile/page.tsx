@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useT } from "@/lib/i18n";
 import { getFriends, hasSessionProfile, loadProfile } from "@/lib/profile";
-import { INTERESTS, LEVELS, type Profile } from "@/lib/types";
+import { HOBBIES, INTERESTS, LEVELS, type Profile } from "@/lib/types";
 import { Avatar, RoleBadge, useLabels } from "@/components/ProfileBits";
 
 export default function MyProfile() {
@@ -69,6 +69,22 @@ export default function MyProfile() {
             </span>
           ))}
         </div>
+        {((me.hobbies ?? []).length > 0 || !!me.hobbyNote?.trim()) && (
+          <>
+            <h2 className="mt-5 font-semibold">{tr("취미 활동", "Hobbies")}</h2>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {(me.hobbies ?? []).map((k) => (
+                <span key={k} className="rounded-full border border-brand-100 bg-white px-3 py-1 text-sm text-brand-700">
+                  <span aria-hidden>{HOBBIES.find((h) => h.key === k)?.icon} </span>
+                  {labels.hobby(k)}
+                </span>
+              ))}
+              {me.hobbyNote?.trim() && (
+                <span className="rounded-full border border-brand-100 bg-white px-3 py-1 text-sm text-brand-700">{me.hobbyNote.trim()}</span>
+              )}
+            </div>
+          </>
+        )}
         <h2 className="mt-5 font-semibold">{tr("버디와 하고 싶은 것", "What I want from a buddy")}</h2>
         <ul className="mt-3 space-y-1.5">
           {me.goals.map((g) => (

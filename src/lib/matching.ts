@@ -10,6 +10,9 @@ export function matchScore(me: Profile, other: Profile): number {
   const shared = me.interests.filter((i) => other.interests.includes(i)).length;
   score += Math.min(shared * 10, 30);
 
+  // a shared hobby is something they can do together, so it counts a bit too
+  score += Math.min(sharedHobbies(me, other).length * 5, 15);
+
   const k = me.role === "korean" ? me : other.role === "korean" ? other : null;
   const f = me.role === "international" ? me : other.role === "international" ? other : null;
   if (k && f && k !== f) {
@@ -25,4 +28,9 @@ export function matchScore(me: Profile, other: Profile): number {
 
 export function sharedInterests(a: Profile, b: Profile): string[] {
   return a.interests.filter((i) => b.interests.includes(i));
+}
+
+export function sharedHobbies(a: Profile, b: Profile): string[] {
+  const bh = b.hobbies ?? [];
+  return (a.hobbies ?? []).filter((h) => bh.includes(h));
 }
