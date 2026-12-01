@@ -191,6 +191,7 @@ export const ZH_TW: Record<string, string> = {
   "Request sent": "已送出邀請",
   "{name} sent you a friend request.": "{name} 向你傳送了好友邀請。",
   "You and {name} are now friends. Find them under My friends in the lobby.": "你和 {name} 成為了好友。可以在大廳的「我的好友」中再次發起聊天。",
+  "Your earlier chat with {name}. Chats with friends are saved on this device only.": "這是你和 {name} 之前的聊天。與好友的聊天只保存在這台裝置上。",
   "Your buddy said not now to the friend request.": "對方暫時沒有接受好友邀請。",
   "Your friend {name} wants to chat": "好友 {name} 想和你聊天",
   "Swipe right to leave the chat": "向右滑動即可離開聊天",
