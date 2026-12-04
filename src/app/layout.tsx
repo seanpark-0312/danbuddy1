@@ -7,9 +7,25 @@ import Footer from "@/components/Footer";
 import Analytics from "@/components/Analytics";
 import { AUTHOR_EMAIL, AUTHOR_EN, AUTHOR_KO } from "@/lib/credit";
 
+const SITE_URL = "https://danbuddy1-m163.vercel.app";
+const SITE_TITLE = "DanBuddy 단버디 | 유학생·한국 학생 버디 매칭";
+const SITE_DESC = "단국대 유학생과 한국 학생을 AI로 이어 주는 1:1 버디 채팅·화상 대화 플랫폼";
+const OG_IMAGE = { url: "/og-image.jpg", width: 1200, height: 630, alt: "DanBuddy 단버디 홈 화면" };
+
 export const metadata: Metadata = {
-  title: "DanBuddy 단버디 | 유학생·한국 학생 버디 매칭",
-  description: "단국대 유학생과 한국 학생을 AI로 이어 주는 1:1 버디 채팅·화상 대화 플랫폼",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESC,
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "DanBuddy 단버디",
+    title: SITE_TITLE,
+    description: SITE_DESC,
+    locale: "ko_KR",
+    images: [OG_IMAGE],
+  },
+  twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESC, images: [OG_IMAGE.url] },
   robots: { index: false, follow: false },
   authors: [{ name: `${AUTHOR_KO} (${AUTHOR_EN})`, url: `mailto:${AUTHOR_EMAIL}` }],
   creator: `${AUTHOR_KO} (${AUTHOR_EN})`,
