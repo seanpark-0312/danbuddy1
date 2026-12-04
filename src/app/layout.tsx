@@ -10,7 +10,7 @@ import { AUTHOR_EMAIL, AUTHOR_EN, AUTHOR_KO } from "@/lib/credit";
 const SITE_URL = "https://danbuddy1-m163.vercel.app";
 const SITE_TITLE = "DanBuddy 단버디 | 유학생·한국 학생 버디 매칭";
 const SITE_DESC = "단국대 유학생과 한국 학생을 AI로 이어 주는 1:1 버디 채팅·화상 대화 플랫폼";
-const OG_IMAGE = { url: "/og-image.jpg", width: 1200, height: 630, alt: "DanBuddy 단버디 홈 화면" };
+const OG_IMAGE = { url: "/og-image-v2.jpg", width: 1200, height: 630, alt: "단버디 DanBuddy _ 유학생과 한국 학생을 잇는 가장 쉬운 방법" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
