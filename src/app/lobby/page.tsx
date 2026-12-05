@@ -135,6 +135,8 @@ export default function Lobby() {
       .sort((a, b) => b.score - a.score);
   }, [others, me, ai]);
 
+  // true while pendingTo is a random-match invite (not a direct chat request)
+  const randomInvite = useRef(false);
   // random matching: the searcher with the smaller id sends the invite
   useEffect(() => {
     if (!me || status !== "searching" || pendingTo) return;
@@ -143,11 +145,26 @@ export default function Lobby() {
     const target = (preferred.length ? preferred : candidates)[0];
     if (!target || me.id > target.profile.id) return;
     const roomId = crypto.randomUUID().slice(0, 12);
+    randomInvite.current = true;
     setPendingTo(target.profile.id);
     ch.current?.send("invite", { from: me, to: target.profile.id, roomId, mode: "random" } satisfies Invite);
-    const t = setTimeout(() => setPendingTo(null), 4000);
-    return () => clearTimeout(t);
   }, [ranked, status, pendingTo, me]);
+
+  // A random invite that gets no answer (the other tab closed) is dropped after 4 s so matching goes on.
+  // Stopping the search drops it at once, so no "waiting for…" dialog is left behind.
+  useEffect(() => {
+    if (!pendingTo || !randomInvite.current) return;
+    if (status !== "searching") {
+      randomInvite.current = false;
+      setPendingTo(null);
+      return;
+    }
+    const t = setTimeout(() => {
+      randomInvite.current = false;
+      setPendingTo(null);
+    }, 4000);
+    return () => clearTimeout(t);
+  }, [pendingTo, status]);
 
   useEffect(() => {
     if (!toast) return;
@@ -158,6 +175,7 @@ export default function Lobby() {
   function requestChat(target: Profile) {
     if (!me) return;
     const roomId = crypto.randomUUID().slice(0, 12);
+    randomInvite.current = false;
     setPendingTo(target.id);
     ch.current?.send("invite", { from: me, to: target.id, roomId, mode: "direct" } satisfies Invite);
   }

@@ -10,11 +10,13 @@ import {
   clearLog,
   friendKey,
   getPartner,
+  hasLeftRoom,
   hasSessionProfile,
   isFriend,
   loadFriendHistory,
   loadLog,
   loadProfile,
+  markRoomLeft,
   saveFriendHistory,
   saveLog,
 } from "@/lib/profile";
@@ -112,6 +114,11 @@ export default function ChatRoom() {
   useEffect(() => {
     if (!hasSessionProfile()) {
       router.replace("/onboard");
+      return;
+    }
+    // back button from the lobby lands on a room already left: go back to the lobby instead of rejoining
+    if (hasLeftRoom(roomId)) {
+      router.replace("/lobby");
       return;
     }
     const p = loadProfile()!;
@@ -289,6 +296,7 @@ export default function ChatRoom() {
   // Keep one extra history entry on top of the chat; going back pops only that entry,
   // so we put it back and ask first.
   useEffect(() => {
+    if (hasLeftRoom(roomId)) return;
     if (!history.state?.__chatGuard) history.pushState({ ...history.state, __chatGuard: true }, "", location.href);
     const onPop = () => {
       if (history.state?.__chatGuard) return;
@@ -298,7 +306,7 @@ export default function ChatRoom() {
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, []);
+  }, [roomId]);
 
   // Escape closes the confirmation dialogs
   useEffect(() => {
@@ -436,6 +444,7 @@ export default function ChatRoom() {
     stopAiVideo(false);
     channel?.send("bye", {});
     clearLog(roomId);
+    markRoomLeft(roomId);
     router.push(to);
   }
 
@@ -870,7 +879,7 @@ export default function ChatRoom() {
                 {draftError}
               </span>
             )}
-            <span className="text-slate-300">|</span>
+            {!isAi && <span className="text-slate-300">|</span>}
             {!isAi && (
               <button type="button" className="text-slate-500 hover:text-red-600" onClick={() => setShowReport(true)}>
                 {tr("신고·차단", "Report / block")}
