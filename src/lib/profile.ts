@@ -181,6 +181,24 @@ export function saveLog(roomId: string, messages: ChatMessage[]) {
   }
 }
 
+/** Rooms this tab has left. Going back in history to one of them returns to the lobby instead of reopening it. */
+const LEFT_KEY = "danbuddy.leftRooms";
+
+export function markRoomLeft(roomId: string) {
+  try {
+    const list: string[] = JSON.parse(sessionStorage.getItem(LEFT_KEY) ?? "[]");
+    if (!list.includes(roomId)) sessionStorage.setItem(LEFT_KEY, JSON.stringify([...list, roomId].slice(-50)));
+  } catch {}
+}
+
+export function hasLeftRoom(roomId: string): boolean {
+  try {
+    return (JSON.parse(sessionStorage.getItem(LEFT_KEY) ?? "[]") as string[]).includes(roomId);
+  } catch {
+    return false;
+  }
+}
+
 export function clearLog(roomId: string) {
   try {
     sessionStorage.removeItem(logKey(roomId));
