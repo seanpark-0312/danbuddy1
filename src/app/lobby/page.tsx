@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useLang, useT } from "@/lib/i18n";
 import { track } from "@/lib/analytics";
 import { getBlocked, getFriends, hasSessionProfile, loadProfile, removeFriend, setPartner } from "@/lib/profile";
-import { isDemoMode, openChannel, type RTChannel } from "@/lib/realtime";
+import { apiFetch, createRoom, deleteRoom, ensureAuth, getRoom, isDemoMode, openChannel, sendTo, type RTChannel } from "@/lib/realtime";
 import { matchScore, sharedHobbies, sharedInterests } from "@/lib/matching";
 import type { Friend, Profile } from "@/lib/types";
 import { Avatar, HobbyTags, RoleBadge, useLabels } from "@/components/ProfileBits";
@@ -19,7 +19,6 @@ interface Presence {
 }
 interface Invite {
   from: Profile;
-  to: string;
   roomId: string;
   mode: "direct" | "random";
 }
@@ -45,7 +44,11 @@ export default function Lobby() {
   const [aiOff, setAiOff] = useState(false);
   const [friends, setFriends] = useState<Friend[]>([]);
   const [removing, setRemoving] = useState<string | null>(null);
+  const [authFailed, setAuthFailed] = useState(false);
   const ch = useRef<RTChannel | null>(null);
+  // the room of the invite I sent and am waiting on
+  const pendingRoom = useRef<string | null>(null);
+  const pendingTarget = useRef<string | null>(null);
   const stateRef = useRef({ status, pendingTo, incoming });
   stateRef.current = { status, pendingTo, incoming };
 
@@ -54,9 +57,17 @@ export default function Lobby() {
       router.replace("/onboard");
       return;
     }
-    const p = loadProfile();
-    setMe(p);
-    setFriends(getFriends(p?.uid));
+    // sign in (anonymously) first: the auth uid becomes my id for presence, invites and rooms
+    ensureAuth()
+      .catch((e) => {
+        console.error("[auth]", e);
+        setAuthFailed(true);
+      })
+      .finally(() => {
+        const p = loadProfile();
+        setMe(p);
+        setFriends(getFriends(p?.uid));
+      });
   }, [router]);
 
   const go = useCallback(
@@ -68,7 +79,7 @@ export default function Lobby() {
     [router],
   );
 
-  // connect to lobby
+  // connect to lobby (presence only) and to my private inbox "user:<my id>" (invites)
   useEffect(() => {
     if (!me) return;
     const c = openChannel("lobby", me.id);
@@ -77,34 +88,52 @@ export default function Lobby() {
       const blocked = getBlocked();
       setOthers(list.filter((p) => p?.profile && p.profile.id !== me.id && !blocked.includes(p.profile.id)));
     });
-    c.on("invite", (inv: Invite) => {
-      if (inv.to !== me.id || getBlocked().includes(inv.from.id)) return;
+    const inbox = openChannel(`user:${me.id}`, me.id);
+    // Anyone signed in can write to my inbox, so an invite is only trusted when the room it names
+    // exists with the sender as host and me as guest (rooms rows can only be created by their host).
+    const verified = async (roomId: string, host: string) => {
+      if (isDemoMode()) return true;
+      const room = await getRoom(roomId);
+      return !!room && room.host === host && room.guest === me.id;
+    };
+    inbox.on("invite", async (inv: Invite) => {
+      if (!inv?.from?.id || typeof inv.roomId !== "string" || getBlocked().includes(inv.from.id)) return;
+      if (!(await verified(inv.roomId, inv.from.id))) return;
       const s = stateRef.current;
       if (inv.mode === "random") {
         if (s.status === "searching" && !s.pendingTo) {
-          c.send("invite-accept", { to: inv.from.id, from: me, roomId: inv.roomId });
+          sendTo(inv.from.id, "invite-accept", { from: me, roomId: inv.roomId });
           go(inv.roomId, inv.from);
-        } else c.send("invite-decline", { to: inv.from.id, roomId: inv.roomId });
+        } else sendTo(inv.from.id, "invite-decline", { roomId: inv.roomId });
         return;
       }
-      if (s.incoming || s.pendingTo) c.send("invite-decline", { to: inv.from.id, roomId: inv.roomId });
-      else setIncoming(inv);
+      if (s.incoming || s.pendingTo) sendTo(inv.from.id, "invite-decline", { roomId: inv.roomId });
+      else setIncoming({ from: inv.from, roomId: inv.roomId, mode: "direct" });
     });
-    c.on("invite-accept", (m: { to: string; from: Profile; roomId: string }) => {
-      if (m.to !== me.id) return;
+    // answers are only taken for the room I am waiting on, from the person I invited
+    inbox.on("invite-accept", (m: { from: Profile; roomId: string }) => {
+      // a random-match answer can arrive just after the 4 s wait ran out; it still counts
+      if (!m?.from || m.roomId !== pendingRoom.current || m.from.id !== pendingTarget.current) return;
+      pendingRoom.current = null;
       go(m.roomId, m.from);
     });
-    c.on("invite-decline", (m: { to: string }) => {
-      if (m.to !== me.id) return;
+    inbox.on("invite-decline", (m: { roomId: string }) => {
+      if (!m || m.roomId !== pendingRoom.current) return;
+      deleteRoom(m.roomId);
+      pendingRoom.current = null;
       setPendingTo(null);
       if (stateRef.current.status !== "searching") setToast(tr("상대가 지금은 대화할 수 없대요.", "They can't chat right now."));
     });
-    c.on("invite-cancel", (m: { to: string }) => {
-      if (m.to === me.id) setIncoming(null);
+    inbox.on("invite-cancel", (m: { roomId: string }) => {
+      if (m && stateRef.current.incoming?.roomId === m.roomId) setIncoming(null);
     });
     c.subscribe();
+    inbox.subscribe();
     c.track({ profile: me, status: "idle" });
-    return () => c.close();
+    return () => {
+      c.close();
+      inbox.close();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [me, go]);
 
@@ -144,10 +173,10 @@ export default function Lobby() {
     const preferred = candidates.filter((o) => o.profile.role !== me.role);
     const target = (preferred.length ? preferred : candidates)[0];
     if (!target || me.id > target.profile.id) return;
-    const roomId = crypto.randomUUID().slice(0, 12);
     randomInvite.current = true;
     setPendingTo(target.profile.id);
-    ch.current?.send("invite", { from: me, to: target.profile.id, roomId, mode: "random" } satisfies Invite);
+    void invite(target.profile, "random");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ranked, status, pendingTo, me]);
 
   // A random invite that gets no answer (the other tab closed) is dropped after 4 s so matching goes on.
@@ -172,24 +201,41 @@ export default function Lobby() {
     return () => clearTimeout(t);
   }, [toast]);
 
+  /** Creates the room (me as host, them as guest), then drops the invite in their inbox. */
+  async function invite(target: Profile, mode: Invite["mode"]) {
+    if (!me) return;
+    const roomId = crypto.randomUUID();
+    pendingRoom.current = roomId;
+    pendingTarget.current = target.id;
+    const ok = (await createRoom(roomId, target.id, mode)) && (await sendTo(target.id, "invite", { from: me, roomId, mode } satisfies Invite));
+    if (!ok && pendingRoom.current === roomId) {
+      pendingRoom.current = null;
+      setPendingTo(null);
+      if (mode === "direct") setToast(tr("연결에 실패했어요. 잠시 후 다시 시도해 주세요.", "Couldn't connect. Please try again in a moment."));
+    }
+  }
   function requestChat(target: Profile) {
     if (!me) return;
-    const roomId = crypto.randomUUID().slice(0, 12);
     randomInvite.current = false;
     setPendingTo(target.id);
-    ch.current?.send("invite", { from: me, to: target.id, roomId, mode: "direct" } satisfies Invite);
+    void invite(target, "direct");
   }
   function cancelRequest() {
-    if (pendingTo) ch.current?.send("invite-cancel", { to: pendingTo });
+    const roomId = pendingRoom.current;
+    if (pendingTo && roomId) {
+      sendTo(pendingTo, "invite-cancel", { roomId });
+      deleteRoom(roomId);
+    }
+    pendingRoom.current = null;
     setPendingTo(null);
   }
   function answer(accept: boolean) {
     if (!incoming || !me) return;
     if (accept) {
-      ch.current?.send("invite-accept", { to: incoming.from.id, from: me, roomId: incoming.roomId });
+      sendTo(incoming.from.id, "invite-accept", { from: me, roomId: incoming.roomId });
       go(incoming.roomId, incoming.from);
     } else {
-      ch.current?.send("invite-decline", { to: incoming.from.id, roomId: incoming.roomId });
+      sendTo(incoming.from.id, "invite-decline", { roomId: incoming.roomId });
       setIncoming(null);
     }
   }
@@ -198,7 +244,7 @@ export default function Lobby() {
     if (!me || !others.length) return;
     setAiLoading(true);
     try {
-      const res = await fetch("/api/ai/match", {
+      const res = await apiFetch("/api/ai/match", {
         method: "POST",
         body: JSON.stringify({ me, candidates: ranked.map((r) => r.profile), lang }),
       });
@@ -231,6 +277,11 @@ export default function Lobby() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-6">
+      {authFailed && (
+        <p className="mb-4 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs text-red-700">
+          {tr("서버에 연결하지 못했어요. 잠시 후 새로고침해 주세요.", "Couldn't connect to the server. Please refresh in a moment.")}
+        </p>
+      )}
       {isDemoMode() && (
         <p className="mb-4 rounded-lg border border-brand-100 bg-brand-50 px-3 py-2 text-xs text-brand-700">
           {tr(

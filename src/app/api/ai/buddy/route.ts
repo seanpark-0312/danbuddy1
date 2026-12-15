@@ -1,12 +1,20 @@
 import { NextResponse } from "next/server";
 import { askAI, describeProfile, type Turn } from "@/lib/ai";
-import type { Profile } from "@/lib/types";
+import { guard, parseBody } from "@/lib/server/guard";
+import { BuddyBody } from "@/lib/server/schemas";
 import { fallbackReply } from "@/lib/buddyFallback";
 import { AI_BUDDIES, isBuddyKey } from "@/lib/aiBuddies";
 
+export const dynamic = "force-dynamic";
+
 /** AI practice buddy, used when no human buddy is online (e.g. a judge testing alone). */
 export async function POST(req: Request) {
-  const { me, history, event, bot: botKey } = (await req.json()) as { me: Profile; history: Turn[]; event?: "video-on" | "friend"; bot?: string };
+  const caller = await guard(req, "ai-buddy", { user: { limit: 20, windowSec: 60 }, ip: { limit: 80, windowSec: 60 } });
+  if (caller instanceof NextResponse) return caller;
+  const body = await parseBody(req, BuddyBody);
+  if (body instanceof NextResponse) return body;
+  const { me, event, bot: botKey } = body;
+  const history: Turn[] = body.history;
   const bot = AI_BUDDIES[isBuddyKey(botKey) ? botKey : me.role === "korean" ? "emma" : "minjun"];
   const persona = bot.persona;
   const system = `${persona}

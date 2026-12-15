@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { guard } from "@/lib/server/guard";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,9 @@ type Ice = { urls: string | string[]; username?: string; credential?: string };
  *     or METERED_DOMAIN (e.g. danbuddy.metered.live) + METERED_API_KEY
  *  3. Static TURN: TURN_URL (comma separated) + TURN_USERNAME + TURN_CREDENTIAL (or the NEXT_PUBLIC_ variants)
  */
+/** How long issued TURN credentials stay valid. The client refetches after 50 minutes. */
+const TTL_SEC = 3600;
+
 const STUN: Ice = { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] };
 
 async function cloudflare(): Promise<Ice[] | null> {
@@ -23,7 +27,7 @@ async function cloudflare(): Promise<Ice[] | null> {
   const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${id}/credentials/generate-ice-servers`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ ttl: 86400 }),
+    body: JSON.stringify({ ttl: TTL_SEC }),
     cache: "no-store",
   });
   if (!r.ok) throw new Error(`cloudflare ${r.status}`);
@@ -69,7 +73,11 @@ function staticTurn(): Ice[] | null {
   ];
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+  // TURN relays cost bandwidth, so credentials only go to signed-in users, a few times a minute
+  const caller = await guard(req, "turn", { user: { limit: 10, windowSec: 60 }, ip: { limit: 60, windowSec: 60 } });
+  if (caller instanceof NextResponse) return caller;
+
   for (const [name, get] of [["cloudflare", cloudflare], ["metered", metered]] as const) {
     try {
       const turn = await get();

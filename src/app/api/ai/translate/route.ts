@@ -1,8 +1,16 @@
 import { NextResponse } from "next/server";
 import { LANG_NAMES, callAI, parseJson } from "@/lib/ai";
+import { guard, parseBody } from "@/lib/server/guard";
+import { TranslateBody } from "@/lib/server/schemas";
+
+export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
-  const { text, target } = (await req.json()) as { text: string; target: string };
+  const caller = await guard(req, "ai-translate", { user: { limit: 30, windowSec: 60 }, ip: { limit: 120, windowSec: 60 } });
+  if (caller instanceof NextResponse) return caller;
+  const body = await parseBody(req, TranslateBody);
+  if (body instanceof NextResponse) return body;
+  const { text, target } = body;
   if (!text?.trim()) return NextResponse.json({ text: "" });
   const lang = LANG_NAMES[target] ?? "English";
   const system = `Translate the user's chat message into natural, casual ${lang} as a university student would say it. Keep emojis. If it is already in ${lang}, lightly correct it instead.
