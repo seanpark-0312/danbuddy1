@@ -483,7 +483,7 @@ export const MORE: Record<string, [string, string, string, string, string]> = {
   "Create your profile first": ["Primero crea tu perfil", "Créez d'abord votre profil", "Erstelle zuerst dein Profil", "Сначала создайте профиль", "Алдымен профиль жасаңыз"],
   "You can see your friends after you set up a profile.": ["Podrás ver a tus amigos cuando crees tu perfil.", "Vous pourrez voir vos amis après avoir créé votre profil.", "Deine Freunde siehst du, sobald du ein Profil erstellt hast.", "Список друзей станет доступен после создания профиля.", "Профиль жасағаннан кейін достарыңызды көре аласыз."],
   "Create my profile": ["Crear mi perfil", "Créer mon profil", "Profil erstellen", "Создать профиль", "Профиль жасау"],
-  "Dankook University Championship entry": ["Proyecto para el Championship de la Universidad Dankook", "Projet pour le Championship de l’Université Dankook", "Beitrag zum Dankook University Championship", "Проект для Championship Университета Данкук", "Данкук университеті Championship байқауына жоба"],
+  "Dankook University Membership entry": ["Proyecto para el Membership de la Universidad Dankook", "Projet pour le Membership de l’Université Dankook", "Beitrag zum Dankook University Membership", "Проект для Membership Университета Данкук", "Данкук университеті Membership байқауына жоба"],
   "College of Social Sciences": ["Facultad de Ciencias Sociales", "Faculté des sciences sociales", "Fakultät für Sozialwissenschaften", "Факультет социальных наук", "Әлеуметтік ғылымдар факультеті"],
   "School of Media & Communication": ["Escuela de Medios y Comunicación", "École des médias et de la communication", "Fachbereich Medien & Kommunikation", "Школа медиа и коммуникаций", "Медиа және коммуникация мектебі"],
   // hobbies

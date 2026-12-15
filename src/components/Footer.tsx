@@ -18,7 +18,7 @@ export default function Footer() {
         <p>
           © {SITE_YEAR} <span translate="no" className="font-semibold text-brand-900/70">DanBuddy</span>
           {dot}
-          {tr("단국대학교 챔피언십 공모전 출품작", "Dankook University Championship entry")}
+          {tr("단국대학교 멤버십 공모전 출품작", "Dankook University Membership entry")}
         </p>
         <p>
           {tr("사회과학대학", "College of Social Sciences")}
