@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LANGS, useLang, useT } from "@/lib/i18n";
 import { getFriends, hasSessionProfile, loadProfile, removeFriend } from "@/lib/profile";
-import { openChannel } from "@/lib/realtime";
+import { ensureAuth, openChannel } from "@/lib/realtime";
 import { buddyById } from "@/lib/aiBuddies";
 import type { Friend, Profile } from "@/lib/types";
 import { Avatar, HobbyTags, RoleBadge, useLabels } from "@/components/ProfileBits";
@@ -30,9 +30,13 @@ export default function Friends() {
       router.replace("/onboard");
       return;
     }
-    const p = loadProfile();
-    setMe(p);
-    setFriends(getFriends(p?.uid));
+    ensureAuth()
+      .catch((e) => console.error("[auth]", e))
+      .finally(() => {
+        const p = loadProfile();
+        setMe(p);
+        setFriends(getFriends(p?.uid));
+      });
   }, [router]);
 
   // watch who is in the lobby without showing up there ourselves

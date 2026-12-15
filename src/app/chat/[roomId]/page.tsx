@@ -20,7 +20,7 @@ import {
   saveFriendHistory,
   saveLog,
 } from "@/lib/profile";
-import { openChannel, type RTChannel } from "@/lib/realtime";
+import { apiFetch, ensureAuth, getRoom, isDemoMode, openChannel, type RTChannel } from "@/lib/realtime";
 import { useVideoCall } from "@/lib/useVideoCall";
 import { sharedHobbies, sharedInterests } from "@/lib/matching";
 import type { ChatMessage, Profile } from "@/lib/types";
@@ -121,18 +121,28 @@ export default function ChatRoom() {
       router.replace("/lobby");
       return;
     }
-    const p = loadProfile()!;
-    setMe(p);
-    // the chat stays until you leave the room (refresh, video on/off, small window)
-    const log = loadLog(roomId);
-    if (log.length) {
-      restored.current = true;
-      setMessages(log);
-    }
-    if (isAi) {
-      setPartnerState(buddyForRoom(roomId, p.role).profile);
-      setPartnerHere(true);
-    } else setPartnerState(getPartner(roomId));
+    // sign in first: my id is the auth uid, and only the room's two members may join its channel
+    let cancelled = false;
+    ensureAuth()
+      .catch((e) => console.error("[auth]", e))
+      .finally(() => {
+        if (cancelled) return;
+        const p = loadProfile()!;
+        setMe(p);
+        // the chat stays until you leave the room (refresh, video on/off, small window)
+        const log = loadLog(roomId);
+        if (log.length) {
+          restored.current = true;
+          setMessages(log);
+        }
+        if (isAi) {
+          setPartnerState(buddyForRoom(roomId, p.role).profile);
+          setPartnerHere(true);
+        } else setPartnerState(getPartner(roomId));
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [roomId, isAi, router]);
 
   useEffect(() => {
@@ -164,10 +174,38 @@ export default function ChatRoom() {
   }, [friend, me, partner, messages]);
 
   // realtime room
+  // The partner's id comes from the rooms table (who was invited), not from what arrives on the
+  // channel, so neither side can pass itself off as someone else.
+  const [partnerId, setPartnerId] = useState<string | null>(null);
   useEffect(() => {
     if (!me || isAi) return;
+    if (isDemoMode()) {
+      setPartnerId("*");
+      return;
+    }
+    let live = true;
+    getRoom(roomId).then((room) => {
+      if (!live) return;
+      if (!room || (room.host !== me.id && room.guest !== me.id)) {
+        router.replace("/lobby");
+        return;
+      }
+      setPartnerId(room.host === me.id ? room.guest : room.host);
+    });
+    return () => {
+      live = false;
+    };
+  }, [me, roomId, isAi, router]);
+
+  useEffect(() => {
+    if (!me || isAi || !partnerId) return;
+    const isPartner = (id: unknown) => typeof id === "string" && id !== me.id && (partnerId === "*" || id === partnerId);
     const c = openChannel(`room:${roomId}`, me.id);
     c.on("msg", (m: ChatMessage) => {
+      if (!m || typeof m.id !== "string" || typeof m.text !== "string") return;
+      // a message on this channel can only come from the partner, whatever it says in "from"
+      m = { id: m.id, text: m.text.slice(0, 1000), ts: Number(m.ts) || Date.now(), image: m.image, from: partnerId === "*" ? m.from : partnerId };
+      if (m.from === me.id) return;
       if (m.image && (typeof m.image !== "string" || !m.image.startsWith("data:image/"))) delete m.image;
       setMessages((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, m]));
       setTyping(false);
@@ -182,6 +220,7 @@ export default function ChatRoom() {
       setPartnerHere(false);
     });
     c.on("friend-req", ({ from }: { from: Profile }) => {
+      if (!isPartner(from?.id)) return;
       if (isFriend(me.uid, from)) {
         c.send("friend-ok", { from: me });
         return;
@@ -190,6 +229,7 @@ export default function ChatRoom() {
       setFriend((f) => (f === "sent" ? f : "incoming"));
     });
     c.on("friend-ok", ({ from }: { from: Profile }) => {
+      if (!isPartner(from?.id)) return;
       addFriend(me.uid, from);
       setPartnerState(from);
       if (friendRef.current !== "friends") {
@@ -205,7 +245,7 @@ export default function ChatRoom() {
     // a refresh drops out of the room for a moment, so wait a little before saying the buddy left
     let goneTimer: ReturnType<typeof setTimeout> | null = null;
     c.onPresence((list: { profile: Profile }[]) => {
-      const other = list.find((s) => s?.profile && s.profile.id !== me.id);
+      const other = list.find((s) => s?.profile && isPartner(s.profile.id));
       if (other) {
         if (goneTimer) clearTimeout(goneTimer);
         goneTimer = null;
@@ -224,7 +264,7 @@ export default function ChatRoom() {
       c.close();
       setChannel(null);
     };
-  }, [me, roomId, isAi, addSystem]);
+  }, [me, roomId, isAi, addSystem, partnerId]);
 
   const video = useVideoCall(channel, me?.id ?? "", addSystem);
 
@@ -339,7 +379,7 @@ export default function ChatRoom() {
     setAiThinking(true);
     try {
       const started = Date.now();
-      const res = await fetch("/api/ai/buddy", {
+      const res = await apiFetch("/api/ai/buddy", {
         method: "POST",
         body: JSON.stringify({
           me,
@@ -350,7 +390,7 @@ export default function ChatRoom() {
             .map((m) => ({ role: m.from === me.id ? "user" : "assistant", content: m.image ? `${m.text} (sent a photo)`.trim() : m.text })),
         }),
       });
-      const data = await res.json();
+      const data = res.ok ? await res.json() : { text: tr("잠깐 쉬었다가 다시 이야기해요! 🙏", "Let's take a short break and chat again in a moment! 🙏") };
       // A real person needs time to read and type, so show "typing…" for a while before the reply appears.
       // On video she answers out loud, so the pause is shorter.
       const pause = aiVideoOn.current ? 1200 + Math.random() * 1300 : replyDelay(String(data.text ?? ""));
@@ -434,7 +474,8 @@ export default function ChatRoom() {
 
   async function report(reason: string) {
     if (!partner || !me) return;
-    await fetch("/api/report", { method: "POST", body: JSON.stringify({ roomId, reporter: me.id, reported: partner.id, reason }) });
+    // the server takes the reporter from my access token and the reported person from the room
+    await apiFetch("/api/report", { method: "POST", body: JSON.stringify({ roomId, reason }) }).catch(() => {});
     block(partner.id);
     leave();
   }
@@ -1049,7 +1090,7 @@ function Dot({ delay = "0ms" }: { delay?: string }) {
 /** Ask the server to translate, giving up after 15 seconds so the button never hangs. */
 async function translateText(text: string, target: string): Promise<{ text: string | null; tip?: string; error?: string }> {
   try {
-    const res = await fetch("/api/ai/translate", { method: "POST", body: JSON.stringify({ text, target }), signal: AbortSignal.timeout(15000) });
+    const res = await apiFetch("/api/ai/translate", { method: "POST", body: JSON.stringify({ text, target }), signal: AbortSignal.timeout(15000) });
     return await res.json();
   } catch {
     return { text: null, error: "timeout" };

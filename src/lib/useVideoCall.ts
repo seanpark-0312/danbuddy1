@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { RTChannel } from "./realtime";
+import { apiFetch, type RTChannel } from "./realtime";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type VideoState = "off" | "requesting" | "incoming" | "connecting" | "on";
@@ -14,15 +14,15 @@ const STUN: RTCIceServer = { urls: ["stun:stun.l.google.com:19302", "stun:stun1.
 let icePromise: Promise<RTCIceServer[]> | null = null;
 function loadIceServers(): Promise<RTCIceServer[]> {
   if (!icePromise) {
-    icePromise = fetch("/api/turn", { cache: "no-store" })
+    icePromise = apiFetch("/api/turn", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((j: { iceServers?: RTCIceServer[] }) => (j.iceServers?.length ? j.iceServers : [STUN]))
       .catch(() => {
         icePromise = null; // retry next time
         return [STUN];
       });
-    // Credentials are time limited; refetch after an hour.
-    setTimeout(() => (icePromise = null), 60 * 60 * 1000);
+    // Credentials live for an hour (see /api/turn); refetch a little before they expire.
+    setTimeout(() => (icePromise = null), 50 * 60 * 1000);
   }
   return icePromise;
 }

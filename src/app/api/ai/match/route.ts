@@ -1,9 +1,16 @@
 import { NextResponse } from "next/server";
 import { LANG_NAMES, askAI, describeProfile, parseJson } from "@/lib/ai";
-import type { Profile } from "@/lib/types";
+import { guard, parseBody } from "@/lib/server/guard";
+import { MatchBody } from "@/lib/server/schemas";
+
+export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
-  const { me, candidates, lang } = (await req.json()) as { me: Profile; candidates: Profile[]; lang: string };
+  const caller = await guard(req, "ai-match", { user: { limit: 6, windowSec: 60 }, ip: { limit: 30, windowSec: 60 } });
+  if (caller instanceof NextResponse) return caller;
+  const body = await parseBody(req, MatchBody);
+  if (body instanceof NextResponse) return body;
+  const { me, candidates, lang } = body;
   const list = candidates.slice(0, 8);
   if (!list.length) return NextResponse.json({ results: [] });
 
